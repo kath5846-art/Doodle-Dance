@@ -482,14 +482,14 @@ const MOVES = [
   fn:p=>{const s=Math.sin(p*Math.PI);return pose({x:24*Math.sin(p*TAU),lift:12*s,la:-88,lf:-98,ra:88,rf:98,lt:-25,ls:-18,rt:25,rs:18,turn:Math.round(p*360*2*1000)/1000});}},
  {id:"wave",name:"揮手",desc:"舉起一隻手打招呼",c:"#f9dce8",ink:"#a13e70",thumb:.0625,
   fn:p=>{const s=Math.sin(p*TAU*4);return pose({lean:-5,head:-9,la:-76,lf:40,ra:100,rf:158+27*s,lt:-13,ls:-8,rt:13,rs:8});}},
- {id:"clapstep",name:"左右踏步拍手",desc:"左右踏步，雙手在胸前拍手",c:"#ffd4e4",ink:"#a13d68",thumb:.0625,
+ {id:"clapstep",name:"踏步拍手",desc:"左右踏步，雙手在胸前拍手",c:"#ffd4e4",ink:"#a13d68",thumb:.0625,
   fn:p=>{
    const s=Math.sin(p*TAU*2),clap=Math.max(0,Math.sin(p*TAU*4)),l=Math.max(0,s),r=Math.max(0,-s);
    return pose({x:30*s,lean:7*s,head:5*s,
     la:-32-54*clap,lf:-18+94*clap,ra:32+54*clap,rf:18-94*clap,
     lt:-12-62*l,ls:-8-6*l,rt:12+62*r,rs:8+6*r});
   }},
- {id:"heart",name:"雙手放頭上做一個大心",desc:"雙手在頭上比一個大心，粉紅心心一閃一閃",c:"#ffd0dc",ink:"#b13d62",thumb:.42,
+ {id:"heart",name:"頭上大心",desc:"雙手在頭上比一個大心，粉紅心心一閃一閃",c:"#ffd0dc",ink:"#b13d62",thumb:.42,
   fn:p=>{
    const up=smooth(Math.min(1,p/.2)),hold=p<.9?1:1-smooth((p-.9)/.1),a=up*hold;
    const pulse=.12+.88*(.5+.5*Math.sin(p*TAU*3));
@@ -515,7 +515,7 @@ const MOVES = [
     lt:-16-22*air-38*crouch,ls:-10-34*air+24*crouch,
     rt:16+22*air+38*crouch,rs:10+34*air-24*crouch});
   }},
- {id:"idolsway",name:"左右點頭擺手",desc:"輕輕左右擺，一邊點頭一邊擺手",c:"#dff3d4",ink:"#3d7340",thumb:.125,
+ {id:"idolsway",name:"點頭擺手",desc:"輕輕左右擺，一邊點頭一邊擺手",c:"#dff3d4",ink:"#3d7340",thumb:.125,
   fn:p=>{
    const s=Math.sin(p*TAU*2),nod=Math.sin(p*TAU*4);
    return pose({x:22*s,lean:10*s,head:18*nod,
@@ -560,9 +560,9 @@ const ENDINGS=[
  {id:"victory",name:"勝利歡呼",pose:pose({la:-100,lf:-178,ra:100,rf:178,lt:-35,ls:-30,rt:35,rs:30})},
  {id:"balance",name:"金雞獨立",pose:pose({lean:-6,head:-12,la:-95,lf:-145,ra:100,rf:125,lt:0,ls:0,rt:95,rs:-35})},
  {id:"bow",name:"鞠躬謝幕",pose:pose({lean:-45,head:-18,la:-105,lf:-125,ra:-20,rf:-90,lt:-25,ls:-12,rt:25,rs:25})},
- {id:"shy",name:"雙手放背後歪頭笑",title:"雙手放背後歪頭笑",pose:pose({lean:2,head:-25,la:-42,lf:38,ra:42,rf:-38,lt:-9,ls:-3,rt:9,rs:3,behind:1,smile:1})},
+ {id:"shy",name:"背手歪頭笑",title:"雙手放背後歪頭笑",pose:pose({lean:2,head:-25,la:-42,lf:38,ra:42,rf:-38,lt:-9,ls:-3,rt:9,rs:3,behind:1,smile:1})},
  {id:"lie",name:"側躺托頭笑",title:"側躺在地上，一手托着頭笑",pose:pose({roll:-52,head:12,la:-92.5,lf:-199.8,ra:-11.2,rf:52.7,lt:42,ls:42,rt:78,rs:3,smile:1,support:1})},
- {id:"point",name:"單手指天，另一隻手放腰",title:"單手指天，另一隻手放腰",pose:pose({lean:2,head:-8,la:-76,lf:40,ra:145,rf:168,lt:-13,ls:-8,rt:13,rs:8,over:1})}
+ {id:"point",name:"指天叉腰",title:"單手指天，另一隻手放腰",pose:pose({lean:2,head:-8,la:-76,lf:40,ra:145,rf:168,lt:-13,ls:-8,rt:13,rs:8,over:1})}
 ];
 let selectedEnding=ENDINGS[0].id;
 const endingPose=()=>ENDINGS.find(e=>e.id===selectedEnding).pose;
@@ -1035,7 +1035,7 @@ for(const e of ENDINGS){
  b.title="舞蹈完結姿勢："+(e.title||e.name);
  b.setAttribute("aria-label","完結姿勢："+(e.title||e.name));
  const view=e.id==="lie"?"125 280 350 190":"100 65 400 400";
- const label=e.id==="shy"?"雙手放背後<br>歪頭笑":e.id==="point"?"單手指天<br>另一手放腰":e.name;
+ const label=e.name;
  b.innerHTML='<svg viewBox="'+view+'" aria-hidden="true">'+figureSVG(e.pose)+'</svg><span>'+label+'</span>';
  b.addEventListener("click",()=>{
    selectedEnding=e.id;renderEndings();
