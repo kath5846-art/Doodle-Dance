@@ -311,9 +311,10 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
 #music-pick:hover:not(:disabled),#music-clear:hover:not(:disabled){background:#f4ecdf}
 #music-pick svg{width:17px;height:17px;flex:none}
 .music-name{margin:0;font-size:13px;line-height:1.5;color:#655c75;min-width:0;overflow-wrap:anywhere;flex:1}
-.music-hint{margin:6px 0 0;font-size:12px;line-height:1.5;color:#756d84}
+.music-meta{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:6px 0 0}
+.music-hint{margin:0;font-size:6pt;line-height:1.5;color:#756d84}
 .music-hint.error{color:#b52d2d;font-weight:700}
-.music-credit{margin:4px 0 0;font-size:12px;line-height:1.5;color:#756d84}
+.music-credit{margin:0;font-size:6pt;line-height:1.5;color:#756d84}
 .music-credit a{color:inherit}
 #music-file,#music-player{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 #music-clear[hidden]{display:none}
@@ -420,8 +421,10 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
    <p class="music-name" id="music-name">正在載入預設歌曲…</p>
    <button id="music-clear" type="button" hidden>清除</button>
   </div>
-  <p class="music-hint" id="music-hint">未上載自己的 MP3 時，會用預設歌曲。上載的歌曲只留在你的瀏覽器，不會傳到伺服器。</p>
-  <p class="music-credit">音樂：<a href="https://amachamusic.chagasi.com/" target="_blank" rel="noopener noreferrer">甘茶の音楽工房</a>「日向ぼっこ」</p>
+  <div class="music-meta">
+   <p class="music-hint" id="music-hint">正在載入預設歌曲…</p>
+   <p class="music-credit">音樂：<a href="https://amachamusic.chagasi.com/" target="_blank" rel="noopener noreferrer">甘茶の音楽工房</a>「日向ぼっこ」</p>
+  </div>
   <audio id="music-player" preload="auto"></audio>
   <div class="download-row">
    <button id="download" type="button" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m-4-4 4 4 4-4M4 15v2h12v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>下載 MP4</span></button>
@@ -1114,7 +1117,7 @@ function showMusicUi(){
  $("music-pick").querySelector("span").textContent=uploaded?"更換 MP3":"上載 MP3";
  if(musicTrack){
   setText($("music-name"),musicIsDefault?musicTrack.name+"（預設）":musicTrack.name);
-  setMusicHint((musicIsDefault?"已載入預設歌曲「"+musicTrack.name+"」。":"已上載「"+musicTrack.name+"」。")+" 約 "+musicTrack.bpm+" BPM。每個舞步跟 4 拍，按 PLAY 就會跟住歌曲跳舞。");
+  setMusicHint((musicIsDefault?"已載入預設歌曲「"+musicTrack.name+"」。":"已上載「"+musicTrack.name+"」。")+"約 "+musicTrack.bpm+" BPM。");
  }else{
   setText($("music-name"),"未載入歌曲");
  }
@@ -1159,7 +1162,7 @@ async function loadDefaultTrack(){
   musicTrack=null;musicIsDefault=false;window.__rhythm=null;
   musicAudio.removeAttribute("src");
   showMusicUi();
-  setMusicHint("未能載入預設歌曲。可以上載自己的 MP3，小人就會跟節奏跳舞。",true);
+  setMusicHint("未能載入預設歌曲。",true);
   updateDownloadNote();
  }finally{
   if(loadId===musicLoadId){
