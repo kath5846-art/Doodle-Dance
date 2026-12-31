@@ -18,11 +18,12 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;ma
 .eyebrow{font-size:13px;font-weight:700;letter-spacing:2px;color:#766b8d;margin-bottom:6px}
 h1{font-size:34px;line-height:1.2;margin:0;letter-spacing:1px}
 .subtitle{margin:8px 0 0;color:#706984;font-size:15px}
-.offline{border:1px solid #e4d9c8;background:#fffdf8;border-radius:999px;padding:8px 14px;font-size:13px;color:#6c637b;white-space:nowrap}
 .header-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.lang-switch{display:flex;gap:4px}
+.lang-switch{position:relative}
 .lang-switch button{border:1px solid #e4d9c8;background:#fffdf8;border-radius:999px;padding:3px 8px;font-size:12px;font-weight:700;color:#6c637b;line-height:1.3}
-.lang-switch button[aria-pressed="true"]{background:#eee8ff;border-color:#7463d8;color:#393064}
+.lang-switch button[aria-pressed="true"],#lang-toggle{background:#eee8ff;border-color:#7463d8;color:#393064}
+.lang-menu{position:absolute;top:calc(100% + 4px);right:0;display:flex;gap:4px;padding:4px;background:#fffdf8;border:1px solid #e4d9c8;border-radius:14px;box-shadow:0 8px 20px rgba(69,48,78,.12);z-index:40}
+.lang-menu[hidden]{display:none}
 main{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:24px;align-items:stretch}
 .panel{background:#fffdf8;border:1px solid #eadfce;border-radius:26px;padding:22px;box-shadow:0 10px 30px rgba(69,48,78,.05)}
 .stage-panel{display:flex;flex-direction:column;padding:14px}
@@ -93,7 +94,6 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
  .wrap{padding:18px 12px}
  h1{font-size:27px}
  header{align-items:flex-start;margin-bottom:18px}
- .offline{font-size:11px;padding:6px 9px}
  .editor{padding:16px}
  .palette{gap:8px}
  .move-btn{padding:8px 3px 10px}
@@ -240,7 +240,6 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
  header{align-items:center;gap:10px;margin-bottom:10px}
  .eyebrow,.subtitle{display:none}
  h1{font-size:22px}
- .offline{padding:4px 10px}
  .lang-switch button{padding:2px 7px;font-size:11px}
  main{display:flex;flex-direction:column;gap:10px;align-items:stretch}
  .stage-panel{
@@ -270,7 +269,6 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
  .wrap{padding:8px 10px 20px}
  header{margin-bottom:8px}
  h1{font-size:20px}
- .offline{font-size:11px;padding:3px 8px}
  .stage-panel{padding:5px}
  #dancer{height:clamp(155px,22svh,195px)}
  #current-name{font-size:15px;margin-left:10px}
@@ -345,12 +343,14 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
   <p class="subtitle">揀好舞步，排成你自己嘅舞蹈。</p>
  </div>
  <div class="header-side">
-  <div class="lang-switch" id="lang-switch" role="group" aria-label="語言">
-   <button type="button" data-lang="zh" aria-pressed="true">中</button>
-   <button type="button" data-lang="en" aria-pressed="false">Eng</button>
-   <button type="button" data-lang="ja" aria-pressed="false">あ</button>
+  <div class="lang-switch" id="lang-switch">
+   <button type="button" id="lang-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu" aria-label="語言">中</button>
+   <div class="lang-menu" id="lang-menu" role="menu" hidden>
+    <button type="button" role="menuitem" data-lang="zh" aria-pressed="true">中</button>
+    <button type="button" role="menuitem" data-lang="en" aria-pressed="false">Eng</button>
+    <button type="button" role="menuitem" data-lang="ja" aria-pressed="false">あ</button>
+   </div>
   </div>
-  <div class="offline">離線可用</div>
  </div>
 </header>
 <main>
@@ -658,7 +658,7 @@ function thumb(m){
 const LANG_KEY="doodle-dance-lang";
 const I18N={
  zh:{
-  htmlLang:"zh-HK",title:"火柴人編舞室",eyebrow:"小小編舞，自由開跳",subtitle:"揀好舞步，排成你自己嘅舞蹈。",offline:"離線可用",langGroup:"語言",
+  htmlLang:"zh-HK",title:"火柴人編舞室",eyebrow:"小小編舞，自由開跳",subtitle:"揀好舞步，排成你自己嘅舞蹈。",langGroup:"語言",
   stage:"我的舞台",dancer:"粗手腳火柴人",stagePanel:"舞蹈舞台",editor:"編舞控制",
   choose:"選擇舞步",chooseHint:"將舞步拖到下面。撳一下舞步，亦可以直接加到最後。",random:"隨機",
   arrange:"編排舞步",undo:"復原",clearAll:"全部清除",arrangeHint:"由左至右、由上至下播放。拖曳可以調換次序，同一個舞步可以重複使用。",
@@ -708,7 +708,7 @@ const I18N={
   endingTitles:{victory:"勝利歡呼",balance:"金雞獨立",bow:"鞠躬謝幕",shy:"雙手放背後歪頭笑",lie:"側躺在地上，一手托着頭笑",point:"單手指天，另一隻手放腰"}
  },
  en:{
-  htmlLang:"en",title:"Stick Figure Dance Studio",eyebrow:"Little dances, free to groove",subtitle:"Pick moves and arrange your own dance.",offline:"Works offline",langGroup:"Language",
+  htmlLang:"en",title:"Stick Figure Dance Studio",eyebrow:"Little dances, free to groove",subtitle:"Pick moves and arrange your own dance.",langGroup:"Language",
   stage:"My stage",dancer:"Stick figure with bold limbs",stagePanel:"Dance stage",editor:"Dance controls",
   choose:"Choose moves",chooseHint:"Drag moves below. Tap a move to add it to the end.",random:"Random",
   arrange:"Arrange",undo:"Undo",clearAll:"Clear",arrangeHint:"Plays left to right, top to bottom. Drag to reorder. The same move can be used again.",
@@ -758,7 +758,7 @@ const I18N={
   endingTitles:{victory:"Victory cheer",balance:"Stand on one leg",bow:"Take a bow",shy:"Hands behind the back, tilt the head, and smile",lie:"Lie on the side, rest the head on one hand, and smile",point:"Point to the sky with one hand and put the other on the hip"}
  },
  ja:{
-  htmlLang:"ja",title:"棒人間ダンススタジオ",eyebrow:"小さな振付、自由に踊ろう",subtitle:"動きを選んで、自分のダンスを作ろう。",offline:"オフライン可",langGroup:"言語",
+  htmlLang:"ja",title:"棒人間ダンススタジオ",eyebrow:"小さな振付、自由に踊ろう",subtitle:"動きを選んで、自分のダンスを作ろう。",langGroup:"言語",
   stage:"わたしの舞台",dancer:"手足の太い棒人間",stagePanel:"ダンス舞台",editor:"ダンス操作",
   choose:"動きを選ぶ",chooseHint:"動きを下へドラッグ。タップすると最後に追加されます。",random:"ランダム",
   arrange:"並べる",undo:"戻す",clearAll:"全消去",arrangeHint:"左から右、上から下へ再生。ドラッグで順番を変えられます。同じ動きも使えます。",
@@ -1956,9 +1956,9 @@ function applyLanguage(){
  document.querySelector(".eyebrow").textContent=d.eyebrow;
  document.querySelector("h1").textContent=d.title;
  document.querySelector(".subtitle").textContent=d.subtitle;
- document.querySelector(".offline").textContent=d.offline;
- $("lang-switch").setAttribute("aria-label",d.langGroup);
- [...$("lang-switch").children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));
+ $("lang-toggle").textContent=lang==="en"?"Eng":lang==="ja"?"あ":"中";
+ $("lang-toggle").setAttribute("aria-label",d.langGroup);
+ [...$("lang-menu").children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));
  document.querySelector(".stage-panel").setAttribute("aria-label",d.stagePanel);
  document.querySelector(".stage-label").textContent=d.stage;
  $("dancer").setAttribute("aria-label",d.dancer);
@@ -2019,9 +2019,29 @@ function setLanguage(next){
  try{localStorage.setItem(LANG_KEY,lang);}catch(e){}
  applyLanguage();
 }
-$("lang-switch").addEventListener("click",e=>{
+function closeLangMenu(){
+ $("lang-menu").hidden=true;
+ $("lang-toggle").setAttribute("aria-expanded","false");
+}
+function openLangMenu(){
+ $("lang-menu").hidden=false;
+ $("lang-toggle").setAttribute("aria-expanded","true");
+}
+$("lang-toggle").addEventListener("click",()=>{
+ if($("lang-menu").hidden)openLangMenu();
+ else closeLangMenu();
+});
+$("lang-menu").addEventListener("click",e=>{
  const btn=e.target.closest("button[data-lang]");
- if(btn)setLanguage(btn.dataset.lang);
+ if(!btn)return;
+ setLanguage(btn.dataset.lang);
+ closeLangMenu();
+});
+document.addEventListener("click",e=>{
+ if(!$("lang-switch").contains(e.target))closeLangMenu();
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")closeLangMenu();
 });
 $("random").addEventListener("click",()=>{
  const n=4+Math.floor(Math.random()*5);
