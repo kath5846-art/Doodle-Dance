@@ -19,6 +19,10 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;ma
 h1{font-size:34px;line-height:1.2;margin:0;letter-spacing:1px}
 .subtitle{margin:8px 0 0;color:#706984;font-size:15px}
 .offline{border:1px solid #e4d9c8;background:#fffdf8;border-radius:999px;padding:8px 14px;font-size:13px;color:#6c637b;white-space:nowrap}
+.header-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.lang-switch{display:flex;gap:4px}
+.lang-switch button{border:1px solid #e4d9c8;background:#fffdf8;border-radius:999px;padding:3px 8px;font-size:12px;font-weight:700;color:#6c637b;line-height:1.3}
+.lang-switch button[aria-pressed="true"]{background:#eee8ff;border-color:#7463d8;color:#393064}
 main{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:24px;align-items:stretch}
 .panel{background:#fffdf8;border:1px solid #eadfce;border-radius:26px;padding:22px;box-shadow:0 10px 30px rgba(69,48,78,.05)}
 .stage-panel{display:flex;flex-direction:column;padding:14px}
@@ -237,6 +241,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
  .eyebrow,.subtitle{display:none}
  h1{font-size:22px}
  .offline{padding:4px 10px}
+ .lang-switch button{padding:2px 7px;font-size:11px}
  main{display:flex;flex-direction:column;gap:10px;align-items:stretch}
  .stage-panel{
    position:sticky;top:0;z-index:30;flex:none;
@@ -339,7 +344,14 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
   <h1>火柴人編舞室</h1>
   <p class="subtitle">揀好舞步，排成你自己嘅舞蹈。</p>
  </div>
- <div class="offline">離線可用</div>
+ <div class="header-side">
+  <div class="lang-switch" id="lang-switch" role="group" aria-label="語言">
+   <button type="button" data-lang="zh" aria-pressed="true">中</button>
+   <button type="button" data-lang="en" aria-pressed="false">Eng</button>
+   <button type="button" data-lang="ja" aria-pressed="false">あ</button>
+  </div>
+  <div class="offline">離線可用</div>
+ </div>
 </header>
 <main>
  <section class="panel stage-panel" aria-label="舞蹈舞台">
@@ -378,7 +390,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
  </section>
 
  <section class="panel editor" aria-label="編舞控制">
-  <div class="section-head"><h2><span class="num">1</span>選擇舞步</h2></div>
+  <div class="section-head"><h2><span class="num">1</span><span id="choose-label">選擇舞步</span></h2><button class="text-btn" id="random" type="button">隨機</button></div>
   <p class="hint">將舞步拖到下面。撳一下舞步，亦可以直接加到最後。</p>
   <div class="palette" id="palette"></div>
 
@@ -643,6 +655,167 @@ function thumb(m){
  return '<svg viewBox="'+(m.view||"135 20 330 440")+'" aria-hidden="true">'+figureSVG(m.fn(m.thumb))+'</svg>';
 }
 
+const LANG_KEY="doodle-dance-lang";
+const I18N={
+ zh:{
+  htmlLang:"zh-HK",title:"火柴人編舞室",eyebrow:"小小編舞，自由開跳",subtitle:"揀好舞步，排成你自己嘅舞蹈。",offline:"離線可用",langGroup:"語言",
+  stage:"我的舞台",dancer:"粗手腳火柴人",stagePanel:"舞蹈舞台",editor:"編舞控制",
+  choose:"選擇舞步",chooseHint:"將舞步拖到下面。撳一下舞步，亦可以直接加到最後。",random:"隨機",
+  arrange:"編排舞步",undo:"復原",clearAll:"全部清除",arrangeHint:"由左至右、由上至下播放。拖曳可以調換次序，同一個舞步可以重複使用。",
+  dropzone:"舞步編排區",dropHere:"將舞步拖到這裏",example:"例如：左右擺 → 舉手跳 → 轉圈",
+  ending:"完結姿勢",play:"PLAY 開始跳舞",playAgain:"PLAY 繼續跳舞",pause:"暫停",stop:"停止",
+  loop:"循環播放",speed:"速度",speedLabel:"播放速度",slow:"慢",normal:"正常",fast:"快",
+  upload:"上載 MP3",replace:"更換 MP3",clearMusic:"清除",download:"下載 MP4",
+  foot:"按舞步上的 × 可移除。播放期間修改編排，會先停止跳舞。",
+  credit:"音樂：",readyBadge:"準備好未？",waiting:"等你編舞",readyDance:"準備跳舞",
+  dragThenPlay:"將舞步拖入編排區，再按 PLAY。",needMove:"請先將至少一個舞步拖入編排區。",
+  analyzingWait:"正在分析歌曲節奏，請稍等再按 PLAY。",paused:"已暫停",dancing:"跳舞中",
+  waitBeat:"等第一拍",waitBeatStatus:"歌曲開始，等第一拍再跟節奏跳舞。",waitBeatBadge:"等拍子",
+  doneBadge:"表演完成",doneName:"跳完喇！",endingNow:"完結姿勢",
+  count:n=>n+" 個",
+  arranged:n=>"已編排 "+n+" 個舞步，按 PLAY 開始。",
+  arrangedMusic:(n,name)=>"已編排 "+n+" 個舞步，按 PLAY 會跟「"+name+"」的節奏跳舞。",
+  dancingAt:(i,n)=>"正在跳舞：第 "+i+" / "+n+" 個舞步",
+  dancingBeat:(i,n)=>"跟住節奏跳舞：第 "+i+" / "+n+" 個舞步",
+  endingStatus:name=>"完結姿勢："+name+"。可以再揀其他姿勢，或者重新播放。",
+  prepareEnding:name=>"準備擺出"+name+"。",
+  addMove:name=>"加入"+name,
+  moveTitle:(desc,name)=>desc+"。拖曳加入，或按一下加入"+name,
+  seqItem:(i,name)=>"第 "+i+" 個："+name+"。左右方向鍵調換次序，Delete 鍵移除。",
+  removeItem:(i,name)=>"移除第 "+i+" 個"+name,remove:"移除",
+  endingTitle:name=>"舞蹈完結姿勢："+name,endingAria:name=>"完結姿勢："+name,
+  defaultMark:"（預設）",noSong:"未載入歌曲",loadingSong:"正在載入預設歌曲…",
+  loadingNamed:name=>"正在載入預設歌曲「"+name+"」…",
+  loadedDefault:(name,bpm)=>"已載入預設歌曲「"+name+"」。約 "+bpm+" BPM。",
+  loadedUpload:(name,bpm)=>"已上載「"+name+"」。約 "+bpm+" BPM。",
+  loadFail:"未能載入預設歌曲。",pickMp3:"請選擇 MP3 檔案。",analyzing:"正在分析歌曲節奏…",
+  badMp3:"未能讀取呢個 MP3，請試另一個檔案。",badMp3Default:"未能讀取呢個 MP3，已返回預設歌曲。",
+  noAudio:"呢個瀏覽器未能讀取 MP3。",
+  downloadNeed:"先加入舞步，就可以下載完整動畫 MP4。",
+  downloadMusic:"下載成段舞蹈：小人跟歌曲節奏，並把目前歌曲一齊放入 MP4。",
+  downloadPlain:"下載成段舞蹈：按編排次序、用揀好嘅速度，最後停喺完結姿勢。",
+  noVideo:"呢個瀏覽器未能製作 MP4（唔支援影片編碼）。請改用較新版本的 Chrome、Edge 或 Safari 再開啟呢個檔案。",
+  noH264:"呢個瀏覽器未能製作 MP4（唔支援 H.264 編碼）。請改用較新版本的 Chrome、Edge 或 Safari。",
+  making:p=>"正在製作 MP4… "+p+"%",addingAudio:"正在把歌曲加入 MP4…",exportFail:"未能製作 MP4，請再試一次。",
+  exportFailGeneric:"呢個瀏覽器未能完成 MP4 製作。請改用較新版本的 Chrome、Edge 或 Safari 再試。",
+  downloadedAudio:(secs,w,h)=>"已下載 MP4（約 "+secs+" 秒，"+w+"×"+h+"，已包含歌曲聲音）。",
+  downloadedNoAudio:(secs,w,h)=>"已下載 MP4（約 "+secs+" 秒，"+w+"×"+h+"），但呢個瀏覽器未能把歌曲加入影片。",
+  downloaded:(secs,w,h)=>"已下載 MP4（約 "+secs+" 秒，"+w+"×"+h+"）。",
+  fileName:"火柴人舞蹈.mp4",
+  moves:{sway:"左右擺",jump:"舉手跳",twist:"扭腰",step:"踏步",spin:"轉圈",wave:"揮手",clapstep:"踏步拍手",heart:"頭上大心",crosswave:"交叉揮手",jumpturn:"跳躍轉身",idolsway:"點頭擺手",plie:"下蹲",arabesque:"阿拉貝斯克",pirouette:"單腳旋轉",jete:"大跳"},
+  descs:{sway:"左右搖擺身體",jump:"雙手舉高，跳兩下",twist:"雙手叉腰，左右扭",step:"交替提高膝蓋",spin:"張開雙手轉兩個圈",wave:"舉起一隻手打招呼",clapstep:"左右踏步，雙手在胸前拍手",heart:"雙手在頭上比一個大心，粉紅心心一閃一閃",crosswave:"雙手在身前交叉，然後打開",jumpturn:"跳起轉半圈，然後落地",idolsway:"輕輕左右擺，一邊點頭一邊擺手",plie:"雙膝向外彎，再站直",arabesque:"單腳站立，另一隻腳向後伸，雙手打開",pirouette:"單腳站立轉圈",jete:"向前跳，前後腳打開，在地上劈腿後彈起身"},
+  endings:{victory:"勝利歡呼",balance:"金雞獨立",bow:"鞠躬謝幕",shy:"背手歪頭笑",lie:"側躺托頭笑",point:"指天叉腰"},
+  endingTitles:{victory:"勝利歡呼",balance:"金雞獨立",bow:"鞠躬謝幕",shy:"雙手放背後歪頭笑",lie:"側躺在地上，一手托着頭笑",point:"單手指天，另一隻手放腰"}
+ },
+ en:{
+  htmlLang:"en",title:"Stick Figure Dance Studio",eyebrow:"Little dances, free to groove",subtitle:"Pick moves and arrange your own dance.",offline:"Works offline",langGroup:"Language",
+  stage:"My stage",dancer:"Stick figure with bold limbs",stagePanel:"Dance stage",editor:"Dance controls",
+  choose:"Choose moves",chooseHint:"Drag moves below. Tap a move to add it to the end.",random:"Random",
+  arrange:"Arrange",undo:"Undo",clearAll:"Clear",arrangeHint:"Plays left to right, top to bottom. Drag to reorder. The same move can be used again.",
+  dropzone:"Move sequence",dropHere:"Drag moves here",example:"e.g. Sway → Jump → Spin",
+  ending:"Ending pose",play:"PLAY Start dancing",playAgain:"PLAY Keep dancing",pause:"Pause",stop:"Stop",
+  loop:"Loop",speed:"Speed",speedLabel:"Playback speed",slow:"Slow",normal:"Normal",fast:"Fast",
+  upload:"Upload MP3",replace:"Replace MP3",clearMusic:"Clear",download:"Download MP4",
+  foot:"Tap × on a move to remove it. Editing the sequence during playback stops the dance.",
+  credit:"Music: ",readyBadge:"Ready?",waiting:"Waiting for you",readyDance:"Ready to dance",
+  dragThenPlay:"Drag moves into the sequence, then press PLAY.",needMove:"Add at least one move to the sequence first.",
+  analyzingWait:"Still reading the song tempo. Please wait, then press PLAY.",paused:"Paused",dancing:"Dancing",
+  waitBeat:"Wait for beat",waitBeatStatus:"The song has started. Waiting for the first beat.",waitBeatBadge:"Waiting",
+  doneBadge:"Finished",doneName:"Dance done!",endingNow:"Ending pose",
+  count:n=>n+(n===1?" move":" moves"),
+  arranged:n=>n+" moves arranged. Press PLAY to start.",
+  arrangedMusic:(n,name)=>n+" moves arranged. PLAY will follow “"+name+"”.",
+  dancingAt:(i,n)=>"Dancing: move "+i+" / "+n,
+  dancingBeat:(i,n)=>"Following the beat: move "+i+" / "+n,
+  endingStatus:name=>"Ending pose: "+name+". Choose another pose, or play again.",
+  prepareEnding:name=>"Getting ready for "+name+".",
+  addMove:name=>"Add "+name,
+  moveTitle:(desc,name)=>desc+". Drag to add, or tap to add "+name,
+  seqItem:(i,name)=>"Move "+i+": "+name+". Left and right arrows reorder, Delete removes.",
+  removeItem:(i,name)=>"Remove move "+i+", "+name,remove:"Remove",
+  endingTitle:name=>"Ending pose: "+name,endingAria:name=>"Ending pose: "+name,
+  defaultMark:" (default)",noSong:"No song loaded",loadingSong:"Loading the default song…",
+  loadingNamed:name=>"Loading the default song “"+name+"”…",
+  loadedDefault:(name,bpm)=>"Loaded the default song “"+name+"”. About "+bpm+" BPM.",
+  loadedUpload:(name,bpm)=>"Uploaded “"+name+"”. About "+bpm+" BPM.",
+  loadFail:"Could not load the default song.",pickMp3:"Please choose an MP3 file.",analyzing:"Reading the song tempo…",
+  badMp3:"Could not read that MP3. Please try another file.",badMp3Default:"Could not read that MP3. Restored the default song.",
+  noAudio:"This browser cannot read MP3 files.",
+  downloadNeed:"Add moves, then you can download the full MP4.",
+  downloadMusic:"Download the dance: the figure follows the song, and the current song is included in the MP4.",
+  downloadPlain:"Download the dance: moves play in order at the chosen speed, then hold the ending pose.",
+  noVideo:"This browser cannot make an MP4 (video encoding is not supported). Try a newer Chrome, Edge, or Safari.",
+  noH264:"This browser cannot make an MP4 (H.264 encoding is not supported). Try a newer Chrome, Edge, or Safari.",
+  making:p=>"Making MP4… "+p+"%",addingAudio:"Adding the song to the MP4…",exportFail:"Could not make the MP4. Please try again.",
+  exportFailGeneric:"This browser could not finish the MP4. Try a newer Chrome, Edge, or Safari.",
+  downloadedAudio:(secs,w,h)=>"Downloaded MP4 (about "+secs+" s, "+w+"×"+h+", with song audio).",
+  downloadedNoAudio:(secs,w,h)=>"Downloaded MP4 (about "+secs+" s, "+w+"×"+h+"), but this browser could not add the song.",
+  downloaded:(secs,w,h)=>"Downloaded MP4 (about "+secs+" s, "+w+"×"+h+").",
+  fileName:"stick-figure-dance.mp4",
+  moves:{sway:"Sway",jump:"Jump",twist:"Twist",step:"Step",spin:"Spin",wave:"Wave",clapstep:"Clap",heart:"Heart",crosswave:"Cross",jumpturn:"Turn",idolsway:"Nod",plie:"Plié",arabesque:"Arab.",pirouette:"Piro",jete:"Jeté"},
+  descs:{sway:"Sway the body left and right",jump:"Raise both arms and jump twice",twist:"Hands on hips, twist left and right",step:"Lift the knees one after the other",spin:"Open both arms and turn twice",wave:"Raise one hand and wave hello",clapstep:"Step side to side and clap in front of the chest",heart:"Make a big heart above the head; a pink heart fades in and out",crosswave:"Cross both arms in front, then open them",jumpturn:"Jump, turn half a circle, and land",idolsway:"Sway gently, nod, and swing the arms",plie:"Bend both knees outward, then stand straight",arabesque:"Stand on one leg, extend the other back, and open the arms",pirouette:"Turn on one leg",jete:"Leap forward with the legs open, split on the ground, then spring back up"},
+  endings:{victory:"Cheer",balance:"Stand",bow:"Bow",shy:"Shy",lie:"Lie",point:"Point"},
+  endingTitles:{victory:"Victory cheer",balance:"Stand on one leg",bow:"Take a bow",shy:"Hands behind the back, tilt the head, and smile",lie:"Lie on the side, rest the head on one hand, and smile",point:"Point to the sky with one hand and put the other on the hip"}
+ },
+ ja:{
+  htmlLang:"ja",title:"棒人間ダンススタジオ",eyebrow:"小さな振付、自由に踊ろう",subtitle:"動きを選んで、自分のダンスを作ろう。",offline:"オフライン可",langGroup:"言語",
+  stage:"わたしの舞台",dancer:"手足の太い棒人間",stagePanel:"ダンス舞台",editor:"ダンス操作",
+  choose:"動きを選ぶ",chooseHint:"動きを下へドラッグ。タップすると最後に追加されます。",random:"ランダム",
+  arrange:"並べる",undo:"戻す",clearAll:"全消去",arrangeHint:"左から右、上から下へ再生。ドラッグで順番を変えられます。同じ動きも使えます。",
+  dropzone:"動きの並び",dropHere:"ここに動きをドラッグ",example:"例：左右 → ジャンプ → 回転",
+  ending:"終わりのポーズ",play:"PLAY 踊り始める",playAgain:"PLAY 踊り続ける",pause:"一時停止",stop:"停止",
+  loop:"くり返し",speed:"速さ",speedLabel:"再生速度",slow:"遅い",normal:"普通",fast:"速い",
+  upload:"MP3を追加",replace:"MP3を変更",clearMusic:"消す",download:"MP4を保存",
+  foot:"動きの × で削除できます。再生中に並びを変えると、ダンスは止まります。",
+  credit:"音楽：",readyBadge:"準備OK？",waiting:"並べてね",readyDance:"踊る準備OK",
+  dragThenPlay:"動きを並びに入れて、PLAYを押してね。",needMove:"先に動きを1つ以上入れてね。",
+  analyzingWait:"曲のテンポを調べています。少し待ってからPLAYを押してね。",paused:"一時停止中",dancing:"ダンス中",
+  waitBeat:"最初の拍待ち",waitBeatStatus:"曲が始まりました。最初の拍を待っています。",waitBeatBadge:"拍待ち",
+  doneBadge:"おしまい",doneName:"踊り終わった！",endingNow:"終わりのポーズ",
+  count:n=>n+"個",
+  arranged:n=>n+"個の動きを並べたよ。PLAYでスタート。",
+  arrangedMusic:(n,name)=>n+"個の動きを並べたよ。PLAYで「"+name+"」に合わせて踊るよ。",
+  dancingAt:(i,n)=>"ダンス中： "+i+" / "+n+"個目",
+  dancingBeat:(i,n)=>"リズムに合わせて： "+i+" / "+n+"個目",
+  endingStatus:name=>"終わりのポーズ："+name+"。ほかのポーズも選べるよ。もう一度再生もできるよ。",
+  prepareEnding:name=>name+"の準備中。",
+  addMove:name=>name+"を追加",
+  moveTitle:(desc,name)=>desc+"。ドラッグするか、タップして"+name+"を追加",
+  seqItem:(i,name)=>i+"個目："+name+"。左右キーで順番変更、Deleteで削除。",
+  removeItem:(i,name)=>i+"個目の"+name+"を削除",remove:"削除",
+  endingTitle:name=>"終わりのポーズ："+name,endingAria:name=>"終わりのポーズ："+name,
+  defaultMark:"（デフォルト）",noSong:"曲がありません",loadingSong:"デフォルト曲を読み込み中…",
+  loadingNamed:name=>"デフォルト曲「"+name+"」を読み込み中…",
+  loadedDefault:(name,bpm)=>"デフォルト曲「"+name+"」を読み込みました。約 "+bpm+" BPM。",
+  loadedUpload:(name,bpm)=>"「"+name+"」を追加しました。約 "+bpm+" BPM。",
+  loadFail:"デフォルト曲を読み込めませんでした。",pickMp3:"MP3ファイルを選んでね。",analyzing:"曲のテンポを調べています…",
+  badMp3:"このMP3を読めませんでした。別のファイルを試してね。",badMp3Default:"このMP3を読めませんでした。デフォルト曲に戻しました。",
+  noAudio:"このブラウザはMP3を読めません。",
+  downloadNeed:"動きを入れると、ダンス全体のMP4を保存できます。",
+  downloadMusic:"ダンスを保存：棒人間は曲に合わせて踊り、今の曲もMP4に入ります。",
+  downloadPlain:"ダンスを保存：並び順と選んだ速さで踊り、最後は終わりのポーズで止まります。",
+  noVideo:"このブラウザはMP4を作れません（動画エンコード非対応）。新しいChrome、Edge、Safariで開いてね。",
+  noH264:"このブラウザはMP4を作れません（H.264非対応）。新しいChrome、Edge、Safariを使ってね。",
+  making:p=>"MP4を作成中… "+p+"%",addingAudio:"曲をMP4に入れています…",exportFail:"MP4を作れませんでした。もう一度試してね。",
+  exportFailGeneric:"このブラウザではMP4を最後まで作れませんでした。新しいChrome、Edge、Safariで試してね。",
+  downloadedAudio:(secs,w,h)=>"MP4を保存しました（約 "+secs+" 秒、"+w+"×"+h+"、曲つき）。",
+  downloadedNoAudio:(secs,w,h)=>"MP4を保存しました（約 "+secs+" 秒、"+w+"×"+h+"）。このブラウザでは曲を入れられませんでした。",
+  downloaded:(secs,w,h)=>"MP4を保存しました（約 "+secs+" 秒、"+w+"×"+h+"）。",
+  fileName:"bou-ningen-dance.mp4",
+  moves:{sway:"左右",jump:"ジャンプ",twist:"ひねり",step:"ステップ",spin:"回転",wave:"手振り",clapstep:"拍手",heart:"ハート",crosswave:"クロス",jumpturn:"ターン",idolsway:"うなずき",plie:"プリエ",arabesque:"アラベ",pirouette:"ピルエ",jete:"ジュテ"},
+  descs:{sway:"体を左右に揺らす",jump:"両手を上げて2回ジャンプ",twist:"両手を腰に当てて左右にひねる",step:"ひざを交互に上げる",spin:"両手を開いて2回転",wave:"片手を上げてあいさつ",clapstep:"左右にステップして胸の前で拍手",heart:"頭の上で大きなハート。ピンクのハートが現れたり消えたりする",crosswave:"両手を前で交差してから開く",jumpturn:"ジャンプして半回転し、着地する",idolsway:"軽く左右に揺れ、うなずきながら腕を振る",plie:"両ひざを外に曲げて、またまっすぐ立つ",arabesque:"片足で立ち、もう片方を後ろへ伸ばし、両手を開く",pirouette:"片足で回転する",jete:"前へ跳んで脚を開き、地面で開脚したあと跳ね起きる"},
+  endings:{victory:"万歳",balance:"片足",bow:"おじぎ",shy:"照れ",lie:"横寝",point:"指さし"},
+  endingTitles:{victory:"バンザイして喜ぶ",balance:"片足で立つ",bow:"おじぎして終わる",shy:"両手を後ろに回し、首をかしげて笑う",lie:"横向きに寝て、片手で頭を支えて笑う",point:"片手で空を指し、もう片方の手を腰に当てる"}
+ }
+};
+let lang="zh";
+try{const saved=localStorage.getItem(LANG_KEY);if(saved==="zh"||saved==="en"||saved==="ja")lang=saved;}catch(e){}
+const dict=()=>I18N[lang];
+const t=key=>dict()[key];
+const moveName=id=>dict().moves[id];
+const moveDesc=id=>dict().descs[id];
+const endingName=id=>dict().endings[id];
+const endingTitle=id=>dict().endingTitles[id]||endingName(id);
 let sequence=[],history=[],nextId=1;
 let state="idle",elapsed=0,lastTime=0,raf=0,activeIndex=-1;
 let drag=null,suppressClick=false;
@@ -661,9 +834,9 @@ for(const m of MOVES){
  const b=document.createElement("button");
  b.type="button";b.className="move-btn";b.dataset.move=m.id;
  b.style.setProperty("--c",m.c);b.style.setProperty("--ink",m.ink);
- b.setAttribute("aria-label","加入"+m.name);
- b.title=m.desc+"。拖曳加入，或按一下加入"+m.name;
- b.innerHTML=thumb(m)+'<strong>'+m.name+'</strong><small>'+m.desc+'</small>';
+ b.setAttribute("aria-label",t("addMove")(moveName(m.id)));
+ b.title=t("moveTitle")(moveDesc(m.id),moveName(m.id));
+ b.innerHTML=thumb(m)+'<strong>'+moveName(m.id)+'</strong><small>'+moveDesc(m.id)+'</small>';
  b.addEventListener("click",e=>{
    if(suppressClick && e.detail!==0)return;
    change([...sequence,{uid:nextId++,move:m.id}]);
@@ -676,8 +849,8 @@ function change(next,record=true){
  if(record)saveHistory();
  sequence=next;
  render();
- setText($("current-name"),sequence.length?"準備跳舞":"等你編舞");
- setText($("status"),sequence.length?readyStatus():"將舞步拖入編排區，再按 PLAY。");
+ setText($("current-name"),sequence.length?t("readyDance"):t("waiting"));
+ setText($("status"),sequence.length?readyStatus():t("dragThenPlay"));
 }
 function render(){
  list.replaceChildren();
@@ -686,8 +859,8 @@ function render(){
   const li=document.createElement("li");
   li.className="seq-item";li.dataset.uid=s.uid;li.dataset.move=s.move;li.tabIndex=0;
   li.style.setProperty("--c",m.c);li.style.setProperty("--ink",m.ink);
-  li.setAttribute("aria-label","第 "+(i+1)+" 個："+m.name+"。左右方向鍵調換次序，Delete 鍵移除。");
-  li.innerHTML='<div class="seq-top"><span class="seq-index">'+String(i+1).padStart(2,"0")+'</span><button type="button" class="remove" aria-label="移除第 '+(i+1)+' 個'+m.name+'" title="移除">×</button></div><div class="seq-name">'+thumb(m)+'<span>'+m.name+'</span></div>';
+  li.setAttribute("aria-label",t("seqItem")(i+1,moveName(m.id)));
+  li.innerHTML='<div class="seq-top"><span class="seq-index">'+String(i+1).padStart(2,"0")+'</span><button type="button" class="remove" aria-label="'+t("removeItem")(i+1,moveName(m.id))+'" title="'+t("remove")+'">×</button></div><div class="seq-name">'+thumb(m)+'<span>'+moveName(m.id)+'</span></div>';
   li.querySelector(".remove").addEventListener("click",()=>removeAt(s.uid));
   li.addEventListener("keydown",e=>{
    if(e.target!==li)return;
@@ -706,7 +879,7 @@ function render(){
   list.appendChild(li);
  });
  $("empty").hidden=sequence.length>0;
- $("count").textContent=sequence.length+" 個";
+ $("count").textContent=t("count")(sequence.length);
  $("clear").disabled=!sequence.length;
  $("undo").disabled=!history.length;
  updateControls();
@@ -784,7 +957,7 @@ window.addEventListener("pointermove",e=>{
   if(Math.hypot(drag.x-drag.startX,drag.y-drag.startY)<6)return;
   drag.active=true;
   const m=byId[drag.move];
-  const g=document.createElement("div");g.className="ghost";g.textContent=m.name;g.style.setProperty("--c",m.c);
+  const g=document.createElement("div");g.className="ghost";g.textContent=moveName(m.id);g.style.setProperty("--c",m.c);
   document.body.appendChild(g);drag.ghost=g;
   drag.source.classList.add("dragging-source");
   document.body.classList.add("is-dragging");
@@ -855,8 +1028,8 @@ setInterval(()=>{
 function updateControls(){
  const playing=state==="playing",paused=state==="paused";
  $("play").innerHTML=playing
-  ? '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h4v14H5zm6 0h4v14h-4z" fill="currentColor"/></svg><span>暫停</span>'
-  : '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg><span>'+(paused?"PLAY 繼續跳舞":"PLAY 開始跳舞")+'</span>';
+  ? '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h4v14H5zm6 0h4v14h-4z" fill="currentColor"/></svg><span>'+t("pause")+'</span>'
+  : '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg><span>'+(paused?t("playAgain"):t("play"))+'</span>';
  $("stop").disabled=!(playing||paused||state==="done");
  $("download").disabled=!sequence.length||exporting;
  $("dancer").dataset.state=state;
@@ -885,9 +1058,9 @@ function resetPlayback(){
  $("progress-bar").style.width="0%";
  $("confetti").setAttribute("opacity","0");
  $("dancer").dataset.move="";$("dancer").dataset.index="-1";
- setText($("badge"),"準備好未？");
- setText($("current-name"),sequence.length?"準備跳舞":"等你編舞");
- setText($("status"),sequence.length?readyStatus():"將舞步拖入編排區，再按 PLAY。");
+ setText($("badge"),t("readyBadge"));
+ setText($("current-name"),sequence.length?t("readyDance"):t("waiting"));
+ setText($("status"),sequence.length?readyStatus():t("dragThenPlay"));
  updateControls();
 }
 function segmentPose(index,p){
@@ -912,9 +1085,9 @@ const ENDING_DURATION=450;
 function completeDance(){
  state="done";finishing=false;pauseMusicPlayback();draw(endingPose());
  $("dancer").dataset.ending=selectedEnding;
- setText($("badge"),"表演完成");
- setText($("current-name"),"跳完喇！");
- setText($("status"),"完結姿勢："+ENDINGS.find(e=>e.id===selectedEnding).name+"。可以再揀其他姿勢，或者重新播放。");
+ setText($("badge"),t("doneBadge"));
+ setText($("current-name"),t("doneName"));
+ setText($("status"),t("endingStatus")(endingName(selectedEnding)));
  updateControls();
 }
 function beginFinish(){
@@ -922,8 +1095,8 @@ function beginFinish(){
  highlight(-1);
  $("progress-bar").style.width="100%";
  $("dancer").dataset.move="";$("dancer").dataset.index="-1";
- setText($("current-name"),"完結姿勢");
- setText($("status"),"準備擺出"+ENDINGS.find(e=>e.id===selectedEnding).name+"。");
+ setText($("current-name"),t("endingNow"));
+ setText($("status"),t("prepareEnding")(endingName(selectedEnding)));
 }
 function frame(now){
  if(state!=="playing")return;
@@ -948,9 +1121,9 @@ function frame(now){
    draw(REST);
    $("progress-bar").style.width="0%";
    $("confetti").setAttribute("opacity","0");
-   setText($("current-name"),"等第一拍");
-   setText($("status"),"歌曲開始，等第一拍再跟節奏跳舞。");
-   setText($("badge"),"等拍子");
+   setText($("current-name"),t("waitBeat"));
+   setText($("status"),t("waitBeatStatus"));
+   setText($("badge"),t("waitBeatBadge"));
    raf=requestAnimationFrame(frame);return;
   }
   elapsed=cue.elapsed;
@@ -967,9 +1140,9 @@ function frame(now){
   const m=byId[sequence[index].move];
   if(index!==activeIndex){
    highlight(index);
-   setText($("current-name"),m.name);
-   setText($("status"),"跟住節奏跳舞：第 "+(index+1)+" / "+sequence.length+" 個舞步");
-   setText($("badge"),"跳舞中");
+   setText($("current-name"),moveName(m.id));
+   setText($("status"),t("dancingBeat")(index+1,sequence.length));
+   setText($("badge"),t("dancing"));
    $("dancer").dataset.move=m.id;
    $("dancer").dataset.index=String(index);
   }
@@ -992,9 +1165,9 @@ function frame(now){
  const m=byId[sequence[index].move];
  if(index!==activeIndex){
   highlight(index);
-  setText($("current-name"),m.name);
-  setText($("status"),"正在跳舞：第 "+(index+1)+" / "+sequence.length+" 個舞步");
-  setText($("badge"),"跳舞中");
+  setText($("current-name"),moveName(m.id));
+  setText($("status"),t("dancingAt")(index+1,sequence.length));
+  setText($("badge"),t("dancing"));
   $("dancer").dataset.move=m.id;
   $("dancer").dataset.index=String(index);
  }
@@ -1005,18 +1178,18 @@ function frame(now){
 }
 $("play").addEventListener("click",()=>{
  if(!sequence.length){
-  setText($("status"),"請先將至少一個舞步拖入編排區。");
+  setText($("status"),t("needMove"));
   zone.classList.add("over");setTimeout(()=>{if(!drag)zone.classList.remove("over");},600);
   return;
  }
  if(analyzingMusic){
-  setText($("status"),"正在分析歌曲節奏，請稍等再按 PLAY。");
+  setText($("status"),t("analyzingWait"));
   return;
  }
  if(state==="playing"){
   state="paused";cancelAnimationFrame(raf);
   pauseMusicPlayback();
-  setText($("badge"),"已暫停");
+  setText($("badge"),t("paused"));
   updateControls();return;
  }
  const resume=state==="paused";
@@ -1024,7 +1197,7 @@ $("play").addEventListener("click",()=>{
  state="playing";lastTime=performance.now();
  startMusicPlayback(resume);
  updateControls();
- setText($("badge"),"跳舞中");
+ setText($("badge"),t("dancing"));
  raf=requestAnimationFrame(frame);
 });
 $("stop").addEventListener("click",resetPlayback);
@@ -1038,10 +1211,10 @@ function renderEndings(){
 for(const e of ENDINGS){
  const b=document.createElement("button");
  b.type="button";b.className="ending-btn";b.dataset.ending=e.id;
- b.title="舞蹈完結姿勢："+(e.title||e.name);
- b.setAttribute("aria-label","完結姿勢："+(e.title||e.name));
+ b.title=t("endingTitle")(endingTitle(e.id));
+ b.setAttribute("aria-label",t("endingAria")(endingTitle(e.id)));
  const view=e.id==="lie"?"125 280 350 190":"100 65 400 400";
- const label=e.name;
+ const label=endingName(e.id);
  b.innerHTML='<svg viewBox="'+view+'" aria-hidden="true">'+figureSVG(e.pose)+'</svg><span>'+label+'</span>';
  b.addEventListener("click",()=>{
    selectedEnding=e.id;renderEndings();
@@ -1049,7 +1222,7 @@ for(const e of ENDINGS){
      cancelAnimationFrame(endingChangeRaf);
      const from=normalizedPose(currentPose),began=performance.now();
      $("dancer").dataset.ending="";
-     setText($("status"),"完結姿勢："+e.name+"。可以再揀其他姿勢，或者重新播放。");
+     setText($("status"),t("endingStatus")(endingName(e.id)));
      const animate=now=>{
        if(state!=="done")return;
        const t=smooth((now-began)/300);
@@ -1071,9 +1244,9 @@ const DEFAULT_TRACK={file:"hinatabokko.mp3",name:"日向ぼっこ"};
 let musicTrack=null,musicAudio=$("music-player"),musicObjectUrl="",analyzingMusic=false,musicEndedAt=0,musicClockMs=0,musicClockWall=0,musicIsDefault=false,musicLoadId=0;
 musicAudio.preload="auto";
 function readyStatus(){
- if(!sequence.length)return "將舞步拖入編排區，再按 PLAY。";
- if(musicTrack)return "已編排 "+sequence.length+" 個舞步，按 PLAY 會跟「"+musicTrack.name+"」的節奏跳舞。";
- return "已編排 "+sequence.length+" 個舞步，按 PLAY 開始。";
+ if(!sequence.length)return t("dragThenPlay");
+ if(musicTrack)return t("arrangedMusic")(sequence.length,musicTrack.name);
+ return t("arranged")(sequence.length);
 }
 function setMusicHint(text,error=false){
  const el=$("music-hint");setText(el,text);el.classList.toggle("error",error);
@@ -1207,17 +1380,18 @@ function restartMusicLoop(){
 function showMusicUi(){
  const uploaded=!!(musicTrack&&!musicIsDefault);
  $("music-clear").hidden=!uploaded;
- $("music-pick").querySelector("span").textContent=uploaded?"更換 MP3":"上載 MP3";
+ $("music-pick").querySelector("span").textContent=uploaded?t("replace"):t("upload");
+ $("music-clear").textContent=t("clearMusic");
  if(musicTrack){
-  setText($("music-name"),musicIsDefault?musicTrack.name+"（預設）":musicTrack.name);
-  setMusicHint((musicIsDefault?"已載入預設歌曲「"+musicTrack.name+"」。":"已上載「"+musicTrack.name+"」。")+"約 "+musicTrack.bpm+" BPM。");
+  setText($("music-name"),musicIsDefault?musicTrack.name+t("defaultMark"):musicTrack.name);
+  setMusicHint(musicIsDefault?t("loadedDefault")(musicTrack.name,musicTrack.bpm):t("loadedUpload")(musicTrack.name,musicTrack.bpm));
  }else{
-  setText($("music-name"),"未載入歌曲");
+  setText($("music-name"),t("noSong"));
  }
 }
 async function applyMusicBytes(bytes,name,isDefault,loadId){
  const AudioCtx=window.AudioContext||window.webkitAudioContext;
- if(!AudioCtx)throw Object.assign(new Error("noaudio"),{cantonese:"呢個瀏覽器未能讀取 MP3。"});
+ if(!AudioCtx)throw Object.assign(new Error("noaudio"),{msg:t("noAudio")});
  const ctx=new AudioCtx();
  let buffer;
  try{buffer=await ctx.decodeAudioData(bytes.slice(0));}
@@ -1240,8 +1414,8 @@ async function loadDefaultTrack(){
  if(state==="playing"||state==="paused"||state==="done")resetPlayback();
  analyzingMusic=true;
  $("music-pick").disabled=true;
- setText($("music-name"),"正在載入預設歌曲…");
- setMusicHint("正在載入預設歌曲「"+DEFAULT_TRACK.name+"」…");
+ setText($("music-name"),t("loadingSong"));
+ setMusicHint(t("loadingNamed")(DEFAULT_TRACK.name));
  try{
   const res=await fetch(DEFAULT_TRACK.file);
   if(!res.ok)throw new Error("default-missing");
@@ -1255,7 +1429,7 @@ async function loadDefaultTrack(){
   musicTrack=null;musicIsDefault=false;window.__rhythm=null;
   musicAudio.removeAttribute("src");
   showMusicUi();
-  setMusicHint("未能載入預設歌曲。",true);
+  setMusicHint(t("loadFail"),true);
   updateDownloadNote();
  }finally{
   if(loadId===musicLoadId){
@@ -1271,7 +1445,7 @@ function clearMusicTrack(){
 async function loadMusicFile(file){
  if(!file)return;
  if(!isMp3File(file)){
-  setMusicHint("請選擇 MP3 檔案。",true);
+  setMusicHint(t("pickMp3"),true);
   $("music-file").value="";
   return;
  }
@@ -1280,15 +1454,15 @@ async function loadMusicFile(file){
  analyzingMusic=true;
  $("music-pick").disabled=true;
  setText($("music-name"),file.name);
- setMusicHint("正在分析歌曲節奏…");
+ setMusicHint(t("analyzing"));
  try{
   const bytes=await file.arrayBuffer();
   await applyMusicBytes(bytes,file.name,false,loadId);
  }catch(err){
   if(loadId===musicLoadId){
-   setMusicHint((err&&err.cantonese)||"未能讀取呢個 MP3，請試另一個檔案。",true);
+   setMusicHint((err&&err.msg)||t("badMp3"),true);
    await loadDefaultTrack();
-   setMusicHint((err&&err.cantonese)||"未能讀取呢個 MP3，已返回預設歌曲。",true);
+   setMusicHint((err&&err.msg)||t("badMp3Default"),true);
   }
  }finally{
   if(loadId===musicLoadId){
@@ -1311,9 +1485,9 @@ function setDownloadNote(text,error=false){
 }
 function updateDownloadNote(){
  if(exporting)return;
- if(!sequence.length)setDownloadNote("先加入舞步，就可以下載完整動畫 MP4。");
- else if(musicTrack)setDownloadNote("下載成段舞蹈：小人跟歌曲節奏，並把目前歌曲一齊放入 MP4。");
- else setDownloadNote("下載成段舞蹈：按編排次序、用揀好嘅速度，最後停喺完結姿勢。");
+ if(!sequence.length)setDownloadNote(t("downloadNeed"));
+ else if(musicTrack)setDownloadNote(t("downloadMusic"));
+ else setDownloadNote(t("downloadPlain"));
 }
 const _renderForDownload=render;
 render=function(){_renderForDownload();updateDownloadNote();};
@@ -1642,9 +1816,9 @@ async function pickEncoderConfig(width,height){
 
 async function exportMP4(){
  if(exporting)return;
- if(!sequence.length){setDownloadNote("先加入舞步，就可以下載完整動畫 MP4。");return;}
+ if(!sequence.length){setDownloadNote(t("downloadNeed"));return;}
  if(typeof VideoEncoder==="undefined"||typeof VideoFrame==="undefined"){
-  setDownloadNote("呢個瀏覽器未能製作 MP4（唔支援影片編碼）。請改用較新版本的 Chrome、Edge 或 Safari 再開啟呢個檔案。",true);
+  setDownloadNote(t("noVideo"),true);
   return;
  }
  const seq=sequence.map(s=>({...s}));
@@ -1652,12 +1826,12 @@ async function exportMP4(){
  const ending={...ENDINGS.find(e=>e.id===endingId).pose};
  const speed=Number($("speed").value)||1;
  exporting=true;updateControls();
- setDownloadNote("正在製作 MP4… 0%");
+ setDownloadNote(t("making")(0));
  let encoder=null;
  try{
   const W=EXPORT_W,H=EXPORT_H;
   const config=await pickEncoderConfig(W,H);
-  if(!config)throw Object.assign(new Error("noconfig"),{cantonese:"呢個瀏覽器未能製作 MP4（唔支援 H.264 編碼）。請改用較新版本的 Chrome、Edge 或 Safari。"});
+  if(!config)throw Object.assign(new Error("noconfig"),{msg:t("noH264")});
   const samples=[];let avcC=null,encError=null;
   const wantAnnexB=!!(config.avc&&config.avc.format==="annexb");
   encoder=new VideoEncoder({
@@ -1709,36 +1883,36 @@ async function exportMP4(){
    encoder.encode(vf,{keyFrame:i%EXPORT_FPS===0});
    vf.close();
    if(encoder.encodeQueueSize>4)await new Promise(r=>setTimeout(r,0));
-   if(i%5===0){setDownloadNote("正在製作 MP4… "+Math.round(i/frames*100)+"%");await new Promise(r=>setTimeout(r,0));}
+   if(i%5===0){setDownloadNote(t("making")(Math.round(i/frames*100)));await new Promise(r=>setTimeout(r,0));}
   }
   await encoder.flush();
   if(encError)throw encError;
-  if(!samples.length||!avcC)throw Object.assign(new Error("nodata"),{cantonese:"未能製作 MP4，請再試一次。"});
+  if(!samples.length||!avcC)throw Object.assign(new Error("nodata"),{msg:t("exportFail")});
   samples.sort((a,b)=>a.ts-b.ts);
   for(let i=0;i<samples.length;i++){
    if(!samples[i].dur)samples[i].dur=(i+1<samples.length?samples[i+1].ts-samples[i].ts:step);
   }
   let audio=null;
   if(music){
-   setDownloadNote("正在把歌曲加入 MP4…");
+   setDownloadNote(t("addingAudio"));
    audio=await buildExportAudio(totalWall/1000*speed,speed);
   }
   const bytes=muxMP4(samples,avcC,W,H,1000000,audio);
   const blob=new Blob([bytes],{type:"video/mp4"});
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");
-  a.href=url;a.download="火柴人舞蹈.mp4";a.rel="noopener";
+  a.href=url;a.download=t("fileName");a.rel="noopener";
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
   const secs=(frames/EXPORT_FPS).toFixed(1);
   exporting=false;
-  if(music&&audio)setDownloadNote("已下載 MP4（約 "+secs+" 秒，"+W+"×"+H+"，已包含歌曲聲音）。");
-  else if(music)setDownloadNote("已下載 MP4（約 "+secs+" 秒，"+W+"×"+H+"），但呢個瀏覽器未能把歌曲加入影片。",true);
-  else setDownloadNote("已下載 MP4（約 "+secs+" 秒，"+W+"×"+H+"）。");
+  if(music&&audio)setDownloadNote(t("downloadedAudio")(secs,W,H));
+  else if(music)setDownloadNote(t("downloadedNoAudio")(secs,W,H),true);
+  else setDownloadNote(t("downloaded")(secs,W,H));
   window.__lastExport={size:bytes.length,frames:samples.length,seconds:frames/EXPORT_FPS,ending:endingId,speed,moves:seq.map(s=>s.move),audio:!!audio,bpm:music?music.bpm:null,track:music?music.name:null,isDefault:!!(music&&musicIsDefault)};
  }catch(err){
   exporting=false;
-  setDownloadNote((err&&err.cantonese)||"呢個瀏覽器未能完成 MP4 製作。請改用較新版本的 Chrome、Edge 或 Safari 再試。",true);
+  setDownloadNote((err&&err.msg)||t("exportFailGeneric"),true);
  }finally{
   exporting=false;
   try{if(encoder&&encoder.state!=="closed")encoder.close();}catch(e){}
@@ -1748,6 +1922,115 @@ async function exportMP4(){
 $("download").addEventListener("click",exportMP4);
 updateDownloadNote();
 
+function refreshLiveText(){
+ if(state==="playing"){
+  if(musicTrack&&!$("dancer").dataset.move){
+   setText($("current-name"),t("waitBeat"));
+   setText($("status"),t("waitBeatStatus"));
+   setText($("badge"),t("waitBeatBadge"));
+  }else if(activeIndex>=0&&sequence[activeIndex]){
+   const m=byId[sequence[activeIndex].move];
+   setText($("current-name"),moveName(m.id));
+   setText($("status"),musicTrack?t("dancingBeat")(activeIndex+1,sequence.length):t("dancingAt")(activeIndex+1,sequence.length));
+   setText($("badge"),t("dancing"));
+  }else if(finishing){
+   setText($("current-name"),t("endingNow"));
+   setText($("status"),t("prepareEnding")(endingName(selectedEnding)));
+  }
+ }else if(state==="paused"){
+  setText($("badge"),t("paused"));
+ }else if(state==="done"){
+  setText($("badge"),t("doneBadge"));
+  setText($("current-name"),t("doneName"));
+  setText($("status"),t("endingStatus")(endingName(selectedEnding)));
+ }else{
+  setText($("badge"),t("readyBadge"));
+  setText($("current-name"),sequence.length?t("readyDance"):t("waiting"));
+  setText($("status"),sequence.length?readyStatus():t("dragThenPlay"));
+ }
+}
+function applyLanguage(){
+ const d=dict();
+ document.documentElement.lang=d.htmlLang;
+ document.title=d.title;
+ document.querySelector(".eyebrow").textContent=d.eyebrow;
+ document.querySelector("h1").textContent=d.title;
+ document.querySelector(".subtitle").textContent=d.subtitle;
+ document.querySelector(".offline").textContent=d.offline;
+ $("lang-switch").setAttribute("aria-label",d.langGroup);
+ [...$("lang-switch").children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));
+ document.querySelector(".stage-panel").setAttribute("aria-label",d.stagePanel);
+ document.querySelector(".stage-label").textContent=d.stage;
+ $("dancer").setAttribute("aria-label",d.dancer);
+ document.querySelector(".editor").setAttribute("aria-label",d.editor);
+ $("choose-label").textContent=d.choose;
+ $("random").textContent=d.random;
+ document.querySelector(".editor > .hint").textContent=d.chooseHint;
+ document.querySelector(".sequence-section h2").childNodes[1].textContent=d.arrange+" ";
+ $("undo").textContent=d.undo;
+ $("clear").textContent=d.clearAll;
+ document.querySelector(".sequence-section .hint").textContent=d.arrangeHint;
+ $("dropzone").setAttribute("aria-label",d.dropzone);
+ document.querySelector("#empty strong").textContent=d.dropHere;
+ document.querySelector("#empty span").textContent=d.example;
+ $("ending-label").textContent=d.ending;
+ $("stop").textContent=d.stop;
+ document.querySelector(".options label").lastChild.textContent=d.loop;
+ const speedLabel=document.querySelector(".options label:nth-of-type(2)");
+ speedLabel.childNodes[0].textContent=d.speed+" ";
+ $("speed").setAttribute("aria-label",d.speedLabel);
+ $("speed").options[0].textContent="0.5× "+d.slow;
+ $("speed").options[2].textContent="1× "+d.normal;
+ $("speed").options[3].textContent="1.5× "+d.fast;
+ $("download").querySelector("span").textContent=d.download;
+ document.querySelector(".foot-hint").textContent=d.foot;
+ document.querySelector(".music-credit").childNodes[0].textContent=d.credit;
+ for(const m of MOVES){
+  const b=document.querySelector('.move-btn[data-move="'+m.id+'"]');
+  if(!b)continue;
+  b.setAttribute("aria-label",d.addMove(moveName(m.id)));
+  b.title=d.moveTitle(moveDesc(m.id),moveName(m.id));
+  b.querySelector("strong").textContent=moveName(m.id);
+  b.querySelector("small").textContent=moveDesc(m.id);
+ }
+ for(const e of ENDINGS){
+  const b=document.querySelector('.ending-btn[data-ending="'+e.id+'"]');
+  if(!b)continue;
+  b.title=d.endingTitle(endingTitle(e.id));
+  b.setAttribute("aria-label",d.endingAria(endingTitle(e.id)));
+  b.querySelector("span").textContent=endingName(e.id);
+ }
+ $("count").textContent=d.count(sequence.length);
+ render();
+ updateControls();
+ showMusicUi();
+ if(analyzingMusic&&!musicTrack){
+  setText($("music-name"),d.loadingSong);
+  setMusicHint(d.loadingNamed(DEFAULT_TRACK.name));
+ }else if(!musicTrack&&$("music-hint").classList.contains("error")){
+  setMusicHint(d.loadFail,true);
+ }
+ if(!exporting)updateDownloadNote();
+ refreshLiveText();
+}
+function setLanguage(next){
+ if(next!=="zh"&&next!=="en"&&next!=="ja")return;
+ lang=next;
+ try{localStorage.setItem(LANG_KEY,lang);}catch(e){}
+ applyLanguage();
+}
+$("lang-switch").addEventListener("click",e=>{
+ const btn=e.target.closest("button[data-lang]");
+ if(btn)setLanguage(btn.dataset.lang);
+});
+$("random").addEventListener("click",()=>{
+ const n=4+Math.floor(Math.random()*5);
+ const next=[];
+ for(let i=0;i<n;i++)next.push({uid:nextId++,move:MOVES[Math.floor(Math.random()*MOVES.length)].id});
+ change(next);
+});
+
+applyLanguage();
 draw(REST);render();
 loadDefaultTrack();
 })();
