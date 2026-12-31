@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src blob:;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src blob:; connect-src 'self';">
 <title>火柴人編舞室</title>
 <style>
 *{box-sizing:border-box}
@@ -313,6 +313,8 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
 .music-name{margin:0;font-size:13px;line-height:1.5;color:#655c75;min-width:0;overflow-wrap:anywhere;flex:1}
 .music-hint{margin:6px 0 0;font-size:12px;line-height:1.5;color:#756d84}
 .music-hint.error{color:#b52d2d;font-weight:700}
+.music-credit{margin:4px 0 0;font-size:12px;line-height:1.5;color:#756d84}
+.music-credit a{color:inherit}
 #music-file,#music-player{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 #music-clear[hidden]{display:none}
 @media(max-width:480px){
@@ -415,10 +417,11 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
   <div class="music-row">
    <input id="music-file" type="file" accept="audio/mpeg,audio/mp3,.mp3">
    <button id="music-pick" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 14V4m-4 4 4-4 4 4M4 16h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>上載 MP3</span></button>
-   <p class="music-name" id="music-name">未上載歌曲</p>
+   <p class="music-name" id="music-name">正在載入預設歌曲…</p>
    <button id="music-clear" type="button" hidden>清除</button>
   </div>
-  <p class="music-hint" id="music-hint">可上載本機 MP3，小人會跟歌曲節奏跳舞。歌曲只留在你的瀏覽器，不會上載到伺服器。</p>
+  <p class="music-hint" id="music-hint">未上載自己的 MP3 時，會用預設歌曲。上載的歌曲只留在你的瀏覽器，不會傳到伺服器。</p>
+  <p class="music-credit">音樂：<a href="https://amachamusic.chagasi.com/" target="_blank" rel="noopener noreferrer">甘茶の音楽工房</a>「日向ぼっこ」</p>
   <audio id="music-player" preload="auto"></audio>
   <div class="download-row">
    <button id="download" type="button" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m-4-4 4 4 4-4M4 15v2h12v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>下載 MP4</span></button>
@@ -968,7 +971,8 @@ renderEndings();
 
 /* ---------- Local MP3 upload and beat following ---------- */
 const BEATS_PER_MOVE=4;
-let musicTrack=null,musicAudio=$("music-player"),musicObjectUrl="",analyzingMusic=false,musicEndedAt=0,musicClockMs=0,musicClockWall=0;
+const DEFAULT_TRACK={file:"hinatabokko.mp3",name:"日向ぼっこ"};
+let musicTrack=null,musicAudio=$("music-player"),musicObjectUrl="",analyzingMusic=false,musicEndedAt=0,musicClockMs=0,musicClockWall=0,musicIsDefault=false,musicLoadId=0;
 musicAudio.preload="auto";
 function readyStatus(){
  if(!sequence.length)return "將舞步拖入編排區，再按 PLAY。";
@@ -1104,20 +1108,69 @@ function restartMusicLoop(){
  const play=musicAudio.play();
  if(play&&play.catch)play.catch(()=>{});
 }
-function clearMusicTrack(){
- if(state==="playing"||state==="paused"||state==="done")resetPlayback();
- stopMusicPlayback(true);
- if(musicObjectUrl){URL.revokeObjectURL(musicObjectUrl);musicObjectUrl="";}
- musicTrack=null;
- window.__rhythm=null;
- musicAudio.removeAttribute("src");
- $("music-file").value="";
- $("music-clear").hidden=true;
- $("music-pick").querySelector("span").textContent="上載 MP3";
- setText($("music-name"),"未上載歌曲");
- setMusicHint("可上載本機 MP3，小人會跟歌曲節奏跳舞。歌曲只留在你的瀏覽器，不會上載到伺服器。");
+function showMusicUi(){
+ const uploaded=!!(musicTrack&&!musicIsDefault);
+ $("music-clear").hidden=!uploaded;
+ $("music-pick").querySelector("span").textContent=uploaded?"更換 MP3":"上載 MP3";
+ if(musicTrack){
+  setText($("music-name"),musicIsDefault?musicTrack.name+"（預設）":musicTrack.name);
+  setMusicHint((musicIsDefault?"已載入預設歌曲「"+musicTrack.name+"」。":"已上載「"+musicTrack.name+"」。")+" 約 "+musicTrack.bpm+" BPM。每個舞步跟 4 拍，按 PLAY 就會跟住歌曲跳舞。");
+ }else{
+  setText($("music-name"),"未載入歌曲");
+ }
+}
+async function applyMusicBytes(bytes,name,isDefault,loadId){
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx)throw Object.assign(new Error("noaudio"),{cantonese:"呢個瀏覽器未能讀取 MP3。"});
+ const ctx=new AudioCtx();
+ let buffer;
+ try{buffer=await ctx.decodeAudioData(bytes.slice(0));}
+ finally{try{ctx.close();}catch(e){}}
+ if(loadId!==musicLoadId)return;
+ const rhythm=detectRhythm(buffer);
+ if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);
+ musicObjectUrl=URL.createObjectURL(new Blob([bytes],{type:"audio/mpeg"}));
+ musicAudio.src=musicObjectUrl;
+ musicAudio.playbackRate=Number($("speed").value)||1;
+ musicTrack={name,bytes:new Uint8Array(bytes),buffer,bpm:rhythm.bpm,beats:rhythm.beats,duration:buffer.duration};
+ musicIsDefault=!!isDefault;
+ showMusicUi();
  if(sequence.length)setText($("status"),readyStatus());
  updateDownloadNote();
+ window.__rhythm={name,bpm:rhythm.bpm,beats:rhythm.beats.slice(0,12),duration:buffer.duration,beatCount:rhythm.beats.length,isDefault:!!isDefault};
+}
+async function loadDefaultTrack(){
+ const loadId=++musicLoadId;
+ if(state==="playing"||state==="paused"||state==="done")resetPlayback();
+ analyzingMusic=true;
+ $("music-pick").disabled=true;
+ setText($("music-name"),"正在載入預設歌曲…");
+ setMusicHint("正在載入預設歌曲「"+DEFAULT_TRACK.name+"」…");
+ try{
+  const res=await fetch(DEFAULT_TRACK.file);
+  if(!res.ok)throw new Error("default-missing");
+  const bytes=await res.arrayBuffer();
+  if(loadId!==musicLoadId)return;
+  await applyMusicBytes(bytes,DEFAULT_TRACK.name,true,loadId);
+ }catch(err){
+  if(loadId!==musicLoadId)return;
+  stopMusicPlayback(true);
+  if(musicObjectUrl){URL.revokeObjectURL(musicObjectUrl);musicObjectUrl="";}
+  musicTrack=null;musicIsDefault=false;window.__rhythm=null;
+  musicAudio.removeAttribute("src");
+  showMusicUi();
+  setMusicHint("未能載入預設歌曲。可以上載自己的 MP3，小人就會跟節奏跳舞。",true);
+  updateDownloadNote();
+ }finally{
+  if(loadId===musicLoadId){
+   analyzingMusic=false;
+   $("music-pick").disabled=false;
+  }
+ }
+}
+function clearMusicTrack(){
+ $("music-file").value="";
+ loadDefaultTrack();
 }
 async function loadMusicFile(file){
  if(!file)return;
@@ -1126,6 +1179,7 @@ async function loadMusicFile(file){
   $("music-file").value="";
   return;
  }
+ const loadId=++musicLoadId;
  if(state==="playing"||state==="paused"||state==="done")resetPlayback();
  analyzingMusic=true;
  $("music-pick").disabled=true;
@@ -1133,31 +1187,18 @@ async function loadMusicFile(file){
  setMusicHint("正在分析歌曲節奏…");
  try{
   const bytes=await file.arrayBuffer();
-  const AudioCtx=window.AudioContext||window.webkitAudioContext;
-  if(!AudioCtx)throw Object.assign(new Error("noaudio"),{cantonese:"呢個瀏覽器未能讀取 MP3。"});
-  const ctx=new AudioCtx();
-  let buffer;
-  try{buffer=await ctx.decodeAudioData(bytes.slice(0));}
-  finally{try{ctx.close();}catch(e){}}
-  const rhythm=detectRhythm(buffer);
-  if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);
-  musicObjectUrl=URL.createObjectURL(new Blob([bytes],{type:"audio/mpeg"}));
-  musicAudio.src=musicObjectUrl;
-  musicAudio.playbackRate=Number($("speed").value)||1;
-  musicTrack={name:file.name,bytes:new Uint8Array(bytes),buffer,bpm:rhythm.bpm,beats:rhythm.beats,duration:buffer.duration};
-  $("music-clear").hidden=false;
-  $("music-pick").querySelector("span").textContent="更換 MP3";
-  setText($("music-name"),file.name);
-  setMusicHint("已偵測節奏：約 "+rhythm.bpm+" BPM。每個舞步跟 4 拍，按 PLAY 就會跟住歌曲跳舞。");
-  if(sequence.length)setText($("status"),readyStatus());
-  updateDownloadNote();
-  window.__rhythm={name:file.name,bpm:rhythm.bpm,beats:rhythm.beats.slice(0,12),duration:buffer.duration,beatCount:rhythm.beats.length};
+  await applyMusicBytes(bytes,file.name,false,loadId);
  }catch(err){
-  clearMusicTrack();
-  setMusicHint((err&&err.cantonese)||"未能讀取呢個 MP3，請試另一個檔案。",true);
+  if(loadId===musicLoadId){
+   setMusicHint((err&&err.cantonese)||"未能讀取呢個 MP3，請試另一個檔案。",true);
+   await loadDefaultTrack();
+   setMusicHint((err&&err.cantonese)||"未能讀取呢個 MP3，已返回預設歌曲。",true);
+  }
  }finally{
-  analyzingMusic=false;
-  $("music-pick").disabled=false;
+  if(loadId===musicLoadId){
+   analyzingMusic=false;
+   $("music-pick").disabled=false;
+  }
   $("music-file").value="";
  }
 }
@@ -1175,7 +1216,7 @@ function setDownloadNote(text,error=false){
 function updateDownloadNote(){
  if(exporting)return;
  if(!sequence.length)setDownloadNote("先加入舞步，就可以下載完整動畫 MP4。");
- else if(musicTrack)setDownloadNote("下載成段舞蹈：小人跟歌曲節奏，並把已上載的 MP3 一齊放入 MP4。");
+ else if(musicTrack)setDownloadNote("下載成段舞蹈：小人跟歌曲節奏，並把目前歌曲一齊放入 MP4。");
  else setDownloadNote("下載成段舞蹈：按編排次序、用揀好嘅速度，最後停喺完結姿勢。");
 }
 const _renderForDownload=render;
@@ -1598,7 +1639,7 @@ async function exportMP4(){
   if(music&&audio)setDownloadNote("已下載 MP4（約 "+secs+" 秒，"+W+"×"+H+"，已包含歌曲聲音）。");
   else if(music)setDownloadNote("已下載 MP4（約 "+secs+" 秒，"+W+"×"+H+"），但呢個瀏覽器未能把歌曲加入影片。",true);
   else setDownloadNote("已下載 MP4（約 "+secs+" 秒，"+W+"×"+H+"）。");
-  window.__lastExport={size:bytes.length,frames:samples.length,seconds:frames/EXPORT_FPS,ending:endingId,speed,moves:seq.map(s=>s.move),audio:!!audio,bpm:music?music.bpm:null};
+  window.__lastExport={size:bytes.length,frames:samples.length,seconds:frames/EXPORT_FPS,ending:endingId,speed,moves:seq.map(s=>s.move),audio:!!audio,bpm:music?music.bpm:null,track:music?music.name:null,isDefault:!!(music&&musicIsDefault)};
  }catch(err){
   exporting=false;
   setDownloadNote((err&&err.cantonese)||"呢個瀏覽器未能完成 MP4 製作。請改用較新版本的 Chrome、Edge 或 Safari 再試。",true);
@@ -1612,6 +1653,7 @@ $("download").addEventListener("click",exportMP4);
 updateDownloadNote();
 
 draw(REST);render();
+loadDefaultTrack();
 })();
 </script>
 </body>
