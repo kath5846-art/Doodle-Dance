@@ -155,13 +155,13 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
 .palette{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .move-btn{flex-direction:row;justify-content:center;gap:5px;min-height:46px;padding:4px 6px;border-radius:11px}
 .move-btn svg{width:36px;height:36px;flex:none}
-.move-btn strong{font-size:15px;line-height:1.3;white-space:nowrap}
+.move-btn strong{font-size:15px;line-height:1.3;white-space:normal;text-align:center}
 .move-btn small{display:none}
 #sequence{gap:8px}
 .seq-item{display:flex;align-items:center;gap:5px;width:calc((100% - 16px)/3);min-height:40px;padding:3px 5px 3px 8px;border-radius:10px}
 .seq-top{display:contents}
 .seq-index{order:0;font-size:12px;flex:none}
-.seq-name{order:1;flex:1;min-width:0;gap:2px;font-size:15px;white-space:nowrap}
+.seq-name{order:1;flex:1;min-width:0;gap:2px;font-size:15px;white-space:normal}
 .seq-name svg{width:28px;height:30px}
 .remove{order:2;flex:none;width:22px;height:22px;font-size:17px}
 #dropzone{min-height:140px}
@@ -176,7 +176,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
 }
 @media(min-width:1120px){
  .palette{grid-template-columns:repeat(6,minmax(0,1fr))}
- .move-btn{flex-direction:column;gap:0;padding:4px 2px 5px;min-height:60px}
+ .move-btn{flex-direction:column;gap:0;padding:4px 2px 5px;min-height:60px;height:auto}
  .move-btn svg{width:36px;height:36px}
  .move-btn strong{font-size:14px}
 }
@@ -199,16 +199,23 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
 .remove{margin-left:3px}
 
 
-/* Five compact ending choices. */
-.ending-options{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.15fr);gap:5px}
+/* Compact ending choices. */
+.ending-options{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
 .ending-btn{height:42px;flex-direction:row;gap:3px;padding:2px 3px;border-radius:9px;font-size:12px;line-height:1.2;white-space:normal;text-align:center}
 .ending-btn svg{width:23px;height:32px}
 .ending-btn[data-ending="lie"] svg{width:32px;height:32px}
 .ending-btn span{min-width:0}
 @media(max-width:1220px){
- .ending-options{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .ending-options{grid-template-columns:repeat(6,minmax(0,1fr))}
  .ending-btn{flex-direction:column;justify-content:center;height:60px;gap:1px;padding:3px 1px}
  .ending-btn svg,.ending-btn[data-ending="lie"] svg{width:36px;height:26px}
+}
+@media(max-width:900px){
+ .ending-row{display:block}
+ .ending-label{display:block;margin-bottom:5px}
+ .ending-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .ending-btn{height:60px;font-size:11px;padding:2px 1px}
+ .ending-btn[data-ending="point"] span{white-space:normal;overflow-wrap:anywhere}
 }
 @media(min-width:901px) and (max-width:1040px){
  .ending-row{display:block}
@@ -217,9 +224,9 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
 @media(max-width:480px){
  .ending-row{display:block}
  .ending-label{display:block;margin-bottom:5px}
- .ending-options{gap:4px}
+ .ending-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
  .ending-btn{height:64px;font-size:11px;padding:2px 1px}
- .ending-btn[data-ending="lie"] span{white-space:normal;overflow-wrap:anywhere}
+ .ending-btn[data-ending="lie"] span,.ending-btn[data-ending="point"] span{white-space:normal;overflow-wrap:anywhere}
 }
 
 /* Phone and tablet: compact dance preview pinned above the controls. */
@@ -441,7 +448,8 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
 const $ = id => document.getElementById(id);
 const TAU = Math.PI * 2;
 const DURATION = 2000;
-const REST = {x:0,lift:0,lean:0,head:0,twist:0,la:-30,lf:-18,ra:30,rf:18,lt:-13,ls:-8,rt:13,rs:8,turn:0,roll:0,behind:0,smile:0,support:0};
+const REST = {x:0,lift:0,lean:0,head:0,twist:0,la:-30,lf:-18,ra:30,rf:18,lt:-13,ls:-8,rt:13,rs:8,turn:0,roll:0,behind:0,smile:0,support:0,heart:0,over:0};
+const keepsTurn=id=>id==="spin"||id==="jumpturn"||id==="pirouette";
 const clamp = (v,a=0,b=1) => Math.max(a,Math.min(b,v));
 const smooth = v => {v=clamp(v);return v*v*(3-2*v);};
 const pose = p => ({...REST,...p});
@@ -473,7 +481,79 @@ const MOVES = [
  {id:"spin",name:"轉圈",desc:"張開雙手轉兩個圈",c:"#e8ddfa",ink:"#6b49a5",thumb:.025,
   fn:p=>{const s=Math.sin(p*Math.PI);return pose({x:24*Math.sin(p*TAU),lift:12*s,la:-88,lf:-98,ra:88,rf:98,lt:-25,ls:-18,rt:25,rs:18,turn:Math.round(p*360*2*1000)/1000});}},
  {id:"wave",name:"揮手",desc:"舉起一隻手打招呼",c:"#f9dce8",ink:"#a13e70",thumb:.0625,
-  fn:p=>{const s=Math.sin(p*TAU*4);return pose({lean:-5,head:-9,la:-76,lf:40,ra:100,rf:158+27*s,lt:-13,ls:-8,rt:13,rs:8});}}
+  fn:p=>{const s=Math.sin(p*TAU*4);return pose({lean:-5,head:-9,la:-76,lf:40,ra:100,rf:158+27*s,lt:-13,ls:-8,rt:13,rs:8});}},
+ {id:"clapstep",name:"左右踏步拍手",desc:"左右踏步，雙手在胸前拍手",c:"#ffd4e4",ink:"#a13d68",thumb:.0625,
+  fn:p=>{
+   const s=Math.sin(p*TAU*2),clap=Math.max(0,Math.sin(p*TAU*4)),l=Math.max(0,s),r=Math.max(0,-s);
+   return pose({x:30*s,lean:7*s,head:5*s,
+    la:-32-54*clap,lf:-18+94*clap,ra:32+54*clap,rf:18-94*clap,
+    lt:-12-62*l,ls:-8-6*l,rt:12+62*r,rs:8+6*r});
+  }},
+ {id:"heart",name:"雙手放頭上做一個大心",desc:"雙手在頭上比一個大心，粉紅心心一閃一閃",c:"#ffd0dc",ink:"#b13d62",thumb:.42,
+  fn:p=>{
+   const up=smooth(Math.min(1,p/.2)),hold=p<.9?1:1-smooth((p-.9)/.1),a=up*hold;
+   const pulse=.12+.88*(.5+.5*Math.sin(p*TAU*3));
+   return pose({
+    la:-30-125*a,lf:-18+170*a,ra:30+125*a,rf:18-170*a,
+    heart:a*pulse,smile:a>.55?1:0,head:-4*a,over:a
+   });
+  }},
+ {id:"crosswave",name:"交叉揮手",desc:"雙手在身前交叉，然後打開",c:"#d7e7fb",ink:"#2f5f8d",thumb:.125,
+  fn:p=>{
+   const u=.5+.5*Math.sin(p*TAU*2);
+   return pose({lean:4*Math.sin(p*TAU*2),head:-3*Math.sin(p*TAU*2),
+    la:-108+36*u,lf:-118+273*u,ra:108-36*u,rf:118-273*u,
+    lt:-16,ls:-8,rt:16,rs:8,over:u});
+  }},
+ {id:"jumpturn",name:"跳躍轉身",desc:"跳起轉半圈，然後落地",c:"#ffe2b0",ink:"#8a5a12",thumb:.08,
+  fn:p=>{
+   let lift=0,crouch=0,air=0,turn=0;
+   if(p<.16)crouch=Math.sin(p/.16*Math.PI);
+   else if(p<.78){air=Math.sin((p-.16)/.62*Math.PI);lift=72*air;turn=180*smooth((p-.16)/.62);}
+   else{crouch=Math.sin((p-.78)/.22*Math.PI);turn=180;}
+   return pose({lift,turn,la:-78-16*air,lf:-98-12*air,ra:78+16*air,rf:98+12*air,
+    lt:-16-22*air-38*crouch,ls:-10-34*air+24*crouch,
+    rt:16+22*air+38*crouch,rs:10+34*air-24*crouch});
+  }},
+ {id:"idolsway",name:"左右點頭擺手",desc:"輕輕左右擺，一邊點頭一邊擺手",c:"#dff3d4",ink:"#3d7340",thumb:.125,
+  fn:p=>{
+   const s=Math.sin(p*TAU*2),nod=Math.sin(p*TAU*4);
+   return pose({x:22*s,lean:10*s,head:18*nod,
+    la:-55-40*s,lf:-70-35*s,ra:55-40*s,rf:70-35*s,
+    lt:-16+10*s,ls:-8,rt:16+10*s,rs:8});
+  }},
+ {id:"plie",name:"下蹲",desc:"雙膝向外彎，再站直",c:"#f3e2c8",ink:"#8a5a28",thumb:.25,
+  fn:p=>{
+   const bend=.5-.5*Math.cos(p*TAU*2);
+   return pose({la:-78,lf:-28,ra:78,rf:28,head:4*bend,
+    lt:-14-42*bend,ls:-8+48*bend,rt:14+42*bend,rs:8-48*bend});
+  }},
+ {id:"arabesque",name:"阿拉貝斯克",desc:"單腳站立，另一隻腳向後伸，雙手打開",c:"#dce8f8",ink:"#355f8c",thumb:.55,
+  fn:p=>{
+   const a=smooth(Math.min(1,p/.22))*(p<.88?1:1-smooth((p-.88)/.12)*.2);
+   return pose({lean:-7*a,head:-8*a,
+    la:-18-78*a,lf:-8-86*a,ra:18+78*a,rf:8+86*a,
+    lt:-2*a,ls:0,rt:12+78*a,rs:8+46*a});
+  }},
+ {id:"pirouette",name:"單腳旋轉",desc:"單腳站立轉圈",c:"#eadcf8",ink:"#6a459c",thumb:.02,
+  fn:p=>pose({turn:p*720,la:-58,lf:-92,ra:58,rf:92,lt:-2,ls:0,rt:62,rs:-78,head:-6})},
+ {id:"jete",name:"大跳",desc:"向前跳，前後腳打開，最後在地上劈腿",c:"#f8dcc4",ink:"#9a4e28",thumb:.92,view:"130 230 340 240",
+  fn:p=>{
+   if(p<.18){
+    const c=Math.sin(p/.18*Math.PI);
+    return pose({la:-46,lf:-28,ra:46,rf:28,lt:-18-28*c,ls:-10+18*c,rt:18+28*c,rs:10-18*c});
+   }
+   if(p<.58){
+    const air=Math.sin((p-.18)/.4*Math.PI),split=smooth((p-.18)/.22);
+    return pose({lift:86*air,x:36*split,lean:-6*split,
+     la:-108,lf:-128,ra:108,rf:128,
+     lt:-18-72*split,ls:-12-78*split,rt:18+72*split,rs:12+78*split});
+   }
+   const land=smooth((p-.58)/.42);
+   return pose({lift:18*(1-land),x:36,lean:-4,
+    la:-96,lf:-108,ra:96,rf:108,
+    lt:-90,ls:-90,rt:90,rs:90,smile:land>.7?1:0});
+  }}
 ];
 const byId=Object.fromEntries(MOVES.map(m=>[m.id,m]));
 const ENDINGS=[
@@ -481,7 +561,8 @@ const ENDINGS=[
  {id:"balance",name:"金雞獨立",pose:pose({lean:-6,head:-12,la:-95,lf:-145,ra:100,rf:125,lt:0,ls:0,rt:95,rs:-35})},
  {id:"bow",name:"鞠躬謝幕",pose:pose({lean:-45,head:-18,la:-105,lf:-125,ra:-20,rf:-90,lt:-25,ls:-12,rt:25,rs:25})},
  {id:"shy",name:"雙手放背後歪頭笑",title:"雙手放背後歪頭笑",pose:pose({lean:2,head:-25,la:-42,lf:38,ra:42,rf:-38,lt:-9,ls:-3,rt:9,rs:3,behind:1,smile:1})},
- {id:"lie",name:"側躺托頭笑",title:"側躺在地上，一手托着頭笑",pose:pose({roll:-52,head:12,la:-92.5,lf:-199.8,ra:-11.2,rf:52.7,lt:42,ls:42,rt:78,rs:3,smile:1,support:1})}
+ {id:"lie",name:"側躺托頭笑",title:"側躺在地上，一手托着頭笑",pose:pose({roll:-52,head:12,la:-92.5,lf:-199.8,ra:-11.2,rf:52.7,lt:42,ls:42,rt:78,rs:3,smile:1,support:1})},
+ {id:"point",name:"單手指天，另一隻手放腰",title:"單手指天，另一隻手放腰",pose:pose({lean:2,head:-8,la:-76,lf:40,ra:145,rf:168,lt:-13,ls:-8,rt:13,rs:8,over:1})}
 ];
 let selectedEnding=ENDINGS[0].id;
 const endingPose=()=>ENDINGS.find(e=>e.id===selectedEnding).pose;
@@ -531,23 +612,29 @@ function figureSVG(p){
   ? eyes+mouth+'<ellipse cx="-25" cy="9" rx="6" ry="3.5" fill="#f2a08b"/><ellipse cx="25" cy="9" rx="6" ry="3.5" fill="#f2a08b"/>'
   : '<path d="M-16 5 Q0 13 16 5" fill="none" stroke="#e6dcc7" stroke-width="5" stroke-linecap="round"/>';
  const leftArm=limb([shoulder,le,lh]),rightArm=limb([shoulder,re,rh]);
- const behind=p.behind>.5,support=p.support>.5;
+ const behind=p.behind>.5,support=p.support>.5,over=p.over>.5;
  const backArms=behind?leftArm+rightArm:(support?rightArm:'');
- const frontArms=behind||support?'':leftArm+rightArm;
- const content=backArms+
+ const frontArms=behind||support||over?'':leftArm+rightArm;
+ let content=backArms+
   limb([hip,lk,lf,leftToe])+
   limb([hip,rk,rf,rightToe])+
   '<path d="M0 0 Q'+f(waist[0])+' '+f(waist[1])+' '+f(neck[0])+' '+f(neck[1])+'" fill="none" stroke="'+ink+'" stroke-width="25" stroke-linecap="round"/>'+
   frontArms+
   '<g transform="translate('+f(neck[0])+' '+f(neck[1]+5)+') rotate('+f(upper)+')"><path d="M-3 0 L28 -2 L45 12 L27 22 L13 10 Z" fill="#f17d60"/><path d="M-15 -1 Q0 7 16 -1" fill="none" stroke="#f17d60" stroke-width="10" stroke-linecap="round"/></g>'+
   '<g transform="translate('+f(headCenter[0])+' '+f(headCenter[1])+') rotate('+f(upper+p.head)+')"><circle r="40" fill="#fff8e9" stroke="'+ink+'" stroke-width="13"/>'+(p.behind>.5?'<g transform="translate(-10 0)">'+face+'</g>':face)+'</g>'+
-  (support&&!behind?'<path d="'+path([shoulder,le,lh])+'" fill="none" stroke="#f6edff" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>'+leftArm:'');
+  (support&&!behind?'<path d="'+path([shoulder,le,lh])+'" fill="none" stroke="#f6edff" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>'+leftArm:'')+
+  (over&&!behind&&!support?leftArm+rightArm:'');
+ const heartAmt=p.heart||0;
+ if(heartAmt>.02){
+  const hx=(lh[0]+rh[0])/2,hy=Math.min(lh[1],rh[1])-8;
+  content+='<g transform="translate('+f(hx)+' '+f(hy)+') scale(.62)" opacity="'+f(heartAmt)+'"><path d="M0 -8 C-16 -30 -38 -20 -38 -4 C-38 12 0 32 0 32 C0 32 38 12 38 -4 C38 -20 16 -30 0 -8Z" fill="#f4a0c0"/></g>';
+ }
  return '<g transform="translate('+f(tx)+' '+f(ty)+') scale('+f(cos)+' 1)">'+
   (roll?'<g transform="rotate('+f(roll)+')">'+content+'</g>':content)+
   '</g>';
 }
 function thumb(m){
- return '<svg viewBox="135 20 330 440" aria-hidden="true">'+figureSVG(m.fn(m.thumb))+'</svg>';
+ return '<svg viewBox="'+(m.view||"135 20 330 440")+'" aria-hidden="true">'+figureSVG(m.fn(m.thumb))+'</svg>';
 }
 
 let sequence=[],history=[],nextId=1;
@@ -800,12 +887,12 @@ function resetPlayback(){
 function segmentPose(index,p){
  const current=byId[sequence[index].move];
  const raw=current.fn(p);
- const previous=index===0?REST:{...byId[sequence[index-1].move].fn(1)};
- previous.turn=0;
+ const previous=index===0?{...REST}:{...byId[sequence[index-1].move].fn(1)};
+ if(index===0)previous.turn=0;
  let result=p<.18?mix(previous,raw,smooth(p/.18)):raw;
- if(current.id==="spin")result.turn=raw.turn;
+ if(keepsTurn(current.id))result.turn=raw.turn;
  if(index===sequence.length-1&&p>.85&&$("loop").checked){
-   if(current.id==="spin"){
+   if(keepsTurn(current.id)){
      const angle=result.turn;
      result=mix(result,REST,smooth((p-.85)/.15));
      result.turn=angle;
@@ -948,7 +1035,7 @@ for(const e of ENDINGS){
  b.title="舞蹈完結姿勢："+(e.title||e.name);
  b.setAttribute("aria-label","完結姿勢："+(e.title||e.name));
  const view=e.id==="lie"?"125 280 350 190":"100 65 400 400";
- const label=e.id==="shy"?"雙手放背後<br>歪頭笑":e.name;
+ const label=e.id==="shy"?"雙手放背後<br>歪頭笑":e.id==="point"?"單手指天<br>另一手放腰":e.name;
  b.innerHTML='<svg viewBox="'+view+'" aria-hidden="true">'+figureSVG(e.pose)+'</svg><span>'+label+'</span>';
  b.addEventListener("click",()=>{
    selectedEnding=e.id;renderEndings();
@@ -1234,9 +1321,9 @@ function exportPoseAt(seq,ending,anim,st){
   const current=byId[seq[index].move];
   const raw=current.fn(p);
   const previous=index===0?{...REST}:{...byId[seq[index-1].move].fn(1)};
-  previous.turn=0;
+  if(index===0)previous.turn=0;
   let result=p<.18?mix(previous,raw,smooth(p/.18)):raw;
-  if(current.id==="spin")result.turn=raw.turn;
+  if(keepsTurn(current.id))result.turn=raw.turn;
   result.turn=((result.turn%360)+360)%360;
   st.last=result;
   st.confetti=.65+.3*Math.sin(anim/180);
@@ -1257,9 +1344,9 @@ function exportPoseAtMusic(seq,ending,songMs,st){
   const current=byId[seq[cue.index].move];
   const raw=current.fn(cue.p);
   const previous=cue.index===0?{...REST}:{...byId[seq[cue.index-1].move].fn(1)};
-  previous.turn=0;
+  if(cue.index===0)previous.turn=0;
   let result=cue.p<.18?mix(previous,raw,smooth(cue.p/.18)):raw;
-  if(current.id==="spin")result.turn=raw.turn;
+  if(keepsTurn(current.id))result.turn=raw.turn;
   result.turn=((result.turn%360)+360)%360;
   st.last=result;
   st.confetti=.65+.3*Math.sin(cue.elapsed/180);
