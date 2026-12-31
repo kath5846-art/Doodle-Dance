@@ -537,22 +537,28 @@ const MOVES = [
   }},
  {id:"pirouette",name:"單腳旋轉",desc:"單腳站立轉圈",c:"#eadcf8",ink:"#6a459c",thumb:.02,
   fn:p=>pose({turn:p*720,la:-58,lf:-92,ra:58,rf:92,lt:-2,ls:0,rt:62,rs:-78,head:-6})},
- {id:"jete",name:"大跳",desc:"向前跳，前後腳打開，最後在地上劈腿",c:"#f8dcc4",ink:"#9a4e28",thumb:.92,view:"130 230 340 240",
+ {id:"jete",name:"大跳",desc:"向前跳，前後腳打開，在地上劈腿後彈起身",c:"#f8dcc4",ink:"#9a4e28",thumb:.58,view:"130 230 340 240",
   fn:p=>{
-   if(p<.18){
-    const c=Math.sin(p/.18*Math.PI);
+   if(p<.16){
+    const c=Math.sin(p/.16*Math.PI);
     return pose({la:-46,lf:-28,ra:46,rf:28,lt:-18-28*c,ls:-10+18*c,rt:18+28*c,rs:10-18*c});
    }
-   if(p<.58){
-    const air=Math.sin((p-.18)/.4*Math.PI),split=smooth((p-.18)/.22);
+   if(p<.44){
+    const air=Math.sin((p-.16)/.28*Math.PI),split=smooth((p-.16)/.18);
     return pose({lift:86*air,x:36*split,lean:-6*split,
      la:-108,lf:-128,ra:108,rf:128,
      lt:-18-72*split,ls:-12-78*split,rt:18+72*split,rs:12+78*split});
    }
-   const land=smooth((p-.58)/.42);
-   return pose({lift:18*(1-land),x:36,lean:-4,
-    la:-96,lf:-108,ra:96,rf:108,
-    lt:-90,ls:-90,rt:90,rs:90,smile:land>.7?1:0});
+   const splitPose=pose({x:36,lean:-4,la:-96,lf:-108,ra:96,rf:108,lt:-90,ls:-90,rt:90,rs:90,smile:1});
+   if(p<.66){
+    const land=smooth(Math.min(1,(p-.44)/.08));
+    return pose({...splitPose,lift:16*(1-land),smile:land>.55?1:0});
+   }
+   const rise=smooth((p-.66)/.34);
+   const up=mix(splitPose,REST,rise);
+   up.lift=36*Math.sin(rise*Math.PI);
+   up.smile=rise<.45?1:0;
+   return up;
   }}
 ];
 const byId=Object.fromEntries(MOVES.map(m=>[m.id,m]));
