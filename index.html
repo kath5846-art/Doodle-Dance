@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src blob:; connect-src 'self';">
 <title>火柴人編舞室</title>
 <style>
 *{box-sizing:border-box}
@@ -155,13 +155,13 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
 .palette{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .move-btn{flex-direction:row;justify-content:center;gap:5px;min-height:46px;padding:4px 6px;border-radius:11px}
 .move-btn svg{width:36px;height:36px;flex:none}
-.move-btn strong{font-size:15px;line-height:1.3;white-space:nowrap}
+.move-btn strong{font-size:15px;line-height:1.3;white-space:normal;text-align:center}
 .move-btn small{display:none}
 #sequence{gap:8px}
 .seq-item{display:flex;align-items:center;gap:5px;width:calc((100% - 16px)/3);min-height:40px;padding:3px 5px 3px 8px;border-radius:10px}
 .seq-top{display:contents}
 .seq-index{order:0;font-size:12px;flex:none}
-.seq-name{order:1;flex:1;min-width:0;gap:2px;font-size:15px;white-space:nowrap}
+.seq-name{order:1;flex:1;min-width:0;gap:2px;font-size:15px;white-space:normal}
 .seq-name svg{width:28px;height:30px}
 .remove{order:2;flex:none;width:22px;height:22px;font-size:17px}
 #dropzone{min-height:140px}
@@ -176,7 +176,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
 }
 @media(min-width:1120px){
  .palette{grid-template-columns:repeat(6,minmax(0,1fr))}
- .move-btn{flex-direction:column;gap:0;padding:4px 2px 5px;min-height:60px}
+ .move-btn{flex-direction:column;gap:0;padding:4px 2px 5px;min-height:60px;height:auto}
  .move-btn svg{width:36px;height:36px}
  .move-btn strong{font-size:14px}
 }
@@ -199,16 +199,23 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
 .remove{margin-left:3px}
 
 
-/* Five compact ending choices. */
-.ending-options{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.15fr);gap:5px}
+/* Compact ending choices. */
+.ending-options{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
 .ending-btn{height:42px;flex-direction:row;gap:3px;padding:2px 3px;border-radius:9px;font-size:12px;line-height:1.2;white-space:normal;text-align:center}
 .ending-btn svg{width:23px;height:32px}
 .ending-btn[data-ending="lie"] svg{width:32px;height:32px}
 .ending-btn span{min-width:0}
 @media(max-width:1220px){
- .ending-options{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .ending-options{grid-template-columns:repeat(6,minmax(0,1fr))}
  .ending-btn{flex-direction:column;justify-content:center;height:60px;gap:1px;padding:3px 1px}
  .ending-btn svg,.ending-btn[data-ending="lie"] svg{width:36px;height:26px}
+}
+@media(max-width:900px){
+ .ending-row{display:block}
+ .ending-label{display:block;margin-bottom:5px}
+ .ending-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .ending-btn{height:60px;font-size:11px;padding:2px 1px}
+ .ending-btn[data-ending="point"] span{white-space:normal;overflow-wrap:anywhere}
 }
 @media(min-width:901px) and (max-width:1040px){
  .ending-row{display:block}
@@ -217,9 +224,9 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
 @media(max-width:480px){
  .ending-row{display:block}
  .ending-label{display:block;margin-bottom:5px}
- .ending-options{gap:4px}
+ .ending-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
  .ending-btn{height:64px;font-size:11px;padding:2px 1px}
- .ending-btn[data-ending="lie"] span{white-space:normal;overflow-wrap:anywhere}
+ .ending-btn[data-ending="lie"] span,.ending-btn[data-ending="point"] span{white-space:normal;overflow-wrap:anywhere}
 }
 
 /* Phone and tablet: compact dance preview pinned above the controls. */
@@ -303,6 +310,24 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
 @media(max-width:480px){
  .download-row{gap:8px}
  #download{padding:7px 11px;font-size:13px}
+}
+
+/* Local MP3 upload. */
+.music-row{display:flex;align-items:center;gap:10px;margin-top:12px;min-width:0;flex-wrap:wrap}
+#music-pick,#music-clear{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #e2d8ca;background:#fffdf8;color:#625a72;border-radius:12px;padding:8px 14px;font-size:14px;font-weight:800;white-space:nowrap}
+#music-pick:hover:not(:disabled),#music-clear:hover:not(:disabled){background:#f4ecdf}
+#music-pick svg{width:17px;height:17px;flex:none}
+.music-name{margin:0;font-size:13px;line-height:1.5;color:#655c75;min-width:0;overflow-wrap:anywhere;flex:1}
+.music-meta{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:6px 0 0}
+.music-hint{margin:0;font-size:6pt;line-height:1.5;color:#756d84}
+.music-hint.error{color:#b52d2d;font-weight:700}
+.music-credit{margin:0;font-size:6pt;line-height:1.5;color:#756d84}
+.music-credit a{color:inherit}
+#music-file,#music-player{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#music-clear[hidden]{display:none}
+@media(max-width:480px){
+ .music-row{gap:8px}
+ #music-pick,#music-clear{padding:7px 11px;font-size:13px}
 }
 </style>
 </head>
@@ -397,6 +422,17 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
     </select>
    </label>
   </div>
+  <div class="music-row">
+   <input id="music-file" type="file" accept="audio/mpeg,audio/mp3,.mp3">
+   <button id="music-pick" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 14V4m-4 4 4-4 4 4M4 16h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>上載 MP3</span></button>
+   <p class="music-name" id="music-name">正在載入預設歌曲…</p>
+   <button id="music-clear" type="button" hidden>清除</button>
+  </div>
+  <div class="music-meta">
+   <p class="music-hint" id="music-hint">正在載入預設歌曲…</p>
+   <p class="music-credit">音樂：<a href="https://amachamusic.chagasi.com/" target="_blank" rel="noopener noreferrer">甘茶の音楽工房</a>「日向ぼっこ」</p>
+  </div>
+  <audio id="music-player" preload="auto"></audio>
   <div class="download-row">
    <button id="download" type="button" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m-4-4 4 4 4-4M4 15v2h12v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>下載 MP4</span></button>
    <p class="download-note" id="download-note" role="status" aria-live="polite">先加入舞步，就可以下載完整動畫 MP4。</p>
@@ -412,7 +448,8 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
 const $ = id => document.getElementById(id);
 const TAU = Math.PI * 2;
 const DURATION = 2000;
-const REST = {x:0,lift:0,lean:0,head:0,twist:0,la:-30,lf:-18,ra:30,rf:18,lt:-13,ls:-8,rt:13,rs:8,turn:0,roll:0,behind:0,smile:0,support:0};
+const REST = {x:0,lift:0,lean:0,head:0,twist:0,la:-30,lf:-18,ra:30,rf:18,lt:-13,ls:-8,rt:13,rs:8,turn:0,roll:0,behind:0,smile:0,support:0,heart:0,over:0};
+const keepsTurn=id=>id==="spin"||id==="jumpturn"||id==="pirouette";
 const clamp = (v,a=0,b=1) => Math.max(a,Math.min(b,v));
 const smooth = v => {v=clamp(v);return v*v*(3-2*v);};
 const pose = p => ({...REST,...p});
@@ -444,7 +481,79 @@ const MOVES = [
  {id:"spin",name:"轉圈",desc:"張開雙手轉兩個圈",c:"#e8ddfa",ink:"#6b49a5",thumb:.025,
   fn:p=>{const s=Math.sin(p*Math.PI);return pose({x:24*Math.sin(p*TAU),lift:12*s,la:-88,lf:-98,ra:88,rf:98,lt:-25,ls:-18,rt:25,rs:18,turn:Math.round(p*360*2*1000)/1000});}},
  {id:"wave",name:"揮手",desc:"舉起一隻手打招呼",c:"#f9dce8",ink:"#a13e70",thumb:.0625,
-  fn:p=>{const s=Math.sin(p*TAU*4);return pose({lean:-5,head:-9,la:-76,lf:40,ra:100,rf:158+27*s,lt:-13,ls:-8,rt:13,rs:8});}}
+  fn:p=>{const s=Math.sin(p*TAU*4);return pose({lean:-5,head:-9,la:-76,lf:40,ra:100,rf:158+27*s,lt:-13,ls:-8,rt:13,rs:8});}},
+ {id:"clapstep",name:"左右踏步拍手",desc:"左右踏步，雙手在胸前拍手",c:"#ffd4e4",ink:"#a13d68",thumb:.0625,
+  fn:p=>{
+   const s=Math.sin(p*TAU*2),clap=Math.max(0,Math.sin(p*TAU*4)),l=Math.max(0,s),r=Math.max(0,-s);
+   return pose({x:30*s,lean:7*s,head:5*s,
+    la:-32-54*clap,lf:-18+94*clap,ra:32+54*clap,rf:18-94*clap,
+    lt:-12-62*l,ls:-8-6*l,rt:12+62*r,rs:8+6*r});
+  }},
+ {id:"heart",name:"雙手放頭上做一個大心",desc:"雙手在頭上比一個大心，粉紅心心一閃一閃",c:"#ffd0dc",ink:"#b13d62",thumb:.42,
+  fn:p=>{
+   const up=smooth(Math.min(1,p/.2)),hold=p<.9?1:1-smooth((p-.9)/.1),a=up*hold;
+   const pulse=.12+.88*(.5+.5*Math.sin(p*TAU*3));
+   return pose({
+    la:-30-125*a,lf:-18+170*a,ra:30+125*a,rf:18-170*a,
+    heart:a*pulse,smile:a>.55?1:0,head:-4*a,over:a
+   });
+  }},
+ {id:"crosswave",name:"交叉揮手",desc:"雙手在身前交叉，然後打開",c:"#d7e7fb",ink:"#2f5f8d",thumb:.125,
+  fn:p=>{
+   const u=.5+.5*Math.sin(p*TAU*2);
+   return pose({lean:4*Math.sin(p*TAU*2),head:-3*Math.sin(p*TAU*2),
+    la:-108+36*u,lf:-118+273*u,ra:108-36*u,rf:118-273*u,
+    lt:-16,ls:-8,rt:16,rs:8,over:u});
+  }},
+ {id:"jumpturn",name:"跳躍轉身",desc:"跳起轉半圈，然後落地",c:"#ffe2b0",ink:"#8a5a12",thumb:.08,
+  fn:p=>{
+   let lift=0,crouch=0,air=0,turn=0;
+   if(p<.16)crouch=Math.sin(p/.16*Math.PI);
+   else if(p<.78){air=Math.sin((p-.16)/.62*Math.PI);lift=72*air;turn=180*smooth((p-.16)/.62);}
+   else{crouch=Math.sin((p-.78)/.22*Math.PI);turn=180;}
+   return pose({lift,turn,la:-78-16*air,lf:-98-12*air,ra:78+16*air,rf:98+12*air,
+    lt:-16-22*air-38*crouch,ls:-10-34*air+24*crouch,
+    rt:16+22*air+38*crouch,rs:10+34*air-24*crouch});
+  }},
+ {id:"idolsway",name:"左右點頭擺手",desc:"輕輕左右擺，一邊點頭一邊擺手",c:"#dff3d4",ink:"#3d7340",thumb:.125,
+  fn:p=>{
+   const s=Math.sin(p*TAU*2),nod=Math.sin(p*TAU*4);
+   return pose({x:22*s,lean:10*s,head:18*nod,
+    la:-55-40*s,lf:-70-35*s,ra:55-40*s,rf:70-35*s,
+    lt:-16+10*s,ls:-8,rt:16+10*s,rs:8});
+  }},
+ {id:"plie",name:"下蹲",desc:"雙膝向外彎，再站直",c:"#f3e2c8",ink:"#8a5a28",thumb:.25,
+  fn:p=>{
+   const bend=.5-.5*Math.cos(p*TAU*2);
+   return pose({la:-78,lf:-28,ra:78,rf:28,head:4*bend,
+    lt:-14-42*bend,ls:-8+48*bend,rt:14+42*bend,rs:8-48*bend});
+  }},
+ {id:"arabesque",name:"阿拉貝斯克",desc:"單腳站立，另一隻腳向後伸，雙手打開",c:"#dce8f8",ink:"#355f8c",thumb:.55,
+  fn:p=>{
+   const a=smooth(Math.min(1,p/.22))*(p<.88?1:1-smooth((p-.88)/.12)*.2);
+   return pose({lean:-7*a,head:-8*a,
+    la:-18-78*a,lf:-8-86*a,ra:18+78*a,rf:8+86*a,
+    lt:-2*a,ls:0,rt:12+78*a,rs:8+46*a});
+  }},
+ {id:"pirouette",name:"單腳旋轉",desc:"單腳站立轉圈",c:"#eadcf8",ink:"#6a459c",thumb:.02,
+  fn:p=>pose({turn:p*720,la:-58,lf:-92,ra:58,rf:92,lt:-2,ls:0,rt:62,rs:-78,head:-6})},
+ {id:"jete",name:"大跳",desc:"向前跳，前後腳打開，最後在地上劈腿",c:"#f8dcc4",ink:"#9a4e28",thumb:.92,view:"130 230 340 240",
+  fn:p=>{
+   if(p<.18){
+    const c=Math.sin(p/.18*Math.PI);
+    return pose({la:-46,lf:-28,ra:46,rf:28,lt:-18-28*c,ls:-10+18*c,rt:18+28*c,rs:10-18*c});
+   }
+   if(p<.58){
+    const air=Math.sin((p-.18)/.4*Math.PI),split=smooth((p-.18)/.22);
+    return pose({lift:86*air,x:36*split,lean:-6*split,
+     la:-108,lf:-128,ra:108,rf:128,
+     lt:-18-72*split,ls:-12-78*split,rt:18+72*split,rs:12+78*split});
+   }
+   const land=smooth((p-.58)/.42);
+   return pose({lift:18*(1-land),x:36,lean:-4,
+    la:-96,lf:-108,ra:96,rf:108,
+    lt:-90,ls:-90,rt:90,rs:90,smile:land>.7?1:0});
+  }}
 ];
 const byId=Object.fromEntries(MOVES.map(m=>[m.id,m]));
 const ENDINGS=[
@@ -452,7 +561,8 @@ const ENDINGS=[
  {id:"balance",name:"金雞獨立",pose:pose({lean:-6,head:-12,la:-95,lf:-145,ra:100,rf:125,lt:0,ls:0,rt:95,rs:-35})},
  {id:"bow",name:"鞠躬謝幕",pose:pose({lean:-45,head:-18,la:-105,lf:-125,ra:-20,rf:-90,lt:-25,ls:-12,rt:25,rs:25})},
  {id:"shy",name:"雙手放背後歪頭笑",title:"雙手放背後歪頭笑",pose:pose({lean:2,head:-25,la:-42,lf:38,ra:42,rf:-38,lt:-9,ls:-3,rt:9,rs:3,behind:1,smile:1})},
- {id:"lie",name:"側躺托頭笑",title:"側躺在地上，一手托着頭笑",pose:pose({roll:-52,head:12,la:-92.5,lf:-199.8,ra:-11.2,rf:52.7,lt:42,ls:42,rt:78,rs:3,smile:1,support:1})}
+ {id:"lie",name:"側躺托頭笑",title:"側躺在地上，一手托着頭笑",pose:pose({roll:-52,head:12,la:-92.5,lf:-199.8,ra:-11.2,rf:52.7,lt:42,ls:42,rt:78,rs:3,smile:1,support:1})},
+ {id:"point",name:"單手指天，另一隻手放腰",title:"單手指天，另一隻手放腰",pose:pose({lean:2,head:-8,la:-76,lf:40,ra:145,rf:168,lt:-13,ls:-8,rt:13,rs:8,over:1})}
 ];
 let selectedEnding=ENDINGS[0].id;
 const endingPose=()=>ENDINGS.find(e=>e.id===selectedEnding).pose;
@@ -502,23 +612,29 @@ function figureSVG(p){
   ? eyes+mouth+'<ellipse cx="-25" cy="9" rx="6" ry="3.5" fill="#f2a08b"/><ellipse cx="25" cy="9" rx="6" ry="3.5" fill="#f2a08b"/>'
   : '<path d="M-16 5 Q0 13 16 5" fill="none" stroke="#e6dcc7" stroke-width="5" stroke-linecap="round"/>';
  const leftArm=limb([shoulder,le,lh]),rightArm=limb([shoulder,re,rh]);
- const behind=p.behind>.5,support=p.support>.5;
+ const behind=p.behind>.5,support=p.support>.5,over=p.over>.5;
  const backArms=behind?leftArm+rightArm:(support?rightArm:'');
- const frontArms=behind||support?'':leftArm+rightArm;
- const content=backArms+
+ const frontArms=behind||support||over?'':leftArm+rightArm;
+ let content=backArms+
   limb([hip,lk,lf,leftToe])+
   limb([hip,rk,rf,rightToe])+
   '<path d="M0 0 Q'+f(waist[0])+' '+f(waist[1])+' '+f(neck[0])+' '+f(neck[1])+'" fill="none" stroke="'+ink+'" stroke-width="25" stroke-linecap="round"/>'+
   frontArms+
   '<g transform="translate('+f(neck[0])+' '+f(neck[1]+5)+') rotate('+f(upper)+')"><path d="M-3 0 L28 -2 L45 12 L27 22 L13 10 Z" fill="#f17d60"/><path d="M-15 -1 Q0 7 16 -1" fill="none" stroke="#f17d60" stroke-width="10" stroke-linecap="round"/></g>'+
   '<g transform="translate('+f(headCenter[0])+' '+f(headCenter[1])+') rotate('+f(upper+p.head)+')"><circle r="40" fill="#fff8e9" stroke="'+ink+'" stroke-width="13"/>'+(p.behind>.5?'<g transform="translate(-10 0)">'+face+'</g>':face)+'</g>'+
-  (support&&!behind?'<path d="'+path([shoulder,le,lh])+'" fill="none" stroke="#f6edff" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>'+leftArm:'');
+  (support&&!behind?'<path d="'+path([shoulder,le,lh])+'" fill="none" stroke="#f6edff" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>'+leftArm:'')+
+  (over&&!behind&&!support?leftArm+rightArm:'');
+ const heartAmt=p.heart||0;
+ if(heartAmt>.02){
+  const hx=(lh[0]+rh[0])/2,hy=Math.min(lh[1],rh[1])-8;
+  content+='<g transform="translate('+f(hx)+' '+f(hy)+') scale(.62)" opacity="'+f(heartAmt)+'"><path d="M0 -8 C-16 -30 -38 -20 -38 -4 C-38 12 0 32 0 32 C0 32 38 12 38 -4 C38 -20 16 -30 0 -8Z" fill="#f4a0c0"/></g>';
+ }
  return '<g transform="translate('+f(tx)+' '+f(ty)+') scale('+f(cos)+' 1)">'+
   (roll?'<g transform="rotate('+f(roll)+')">'+content+'</g>':content)+
   '</g>';
 }
 function thumb(m){
- return '<svg viewBox="135 20 330 440" aria-hidden="true">'+figureSVG(m.fn(m.thumb))+'</svg>';
+ return '<svg viewBox="'+(m.view||"135 20 330 440")+'" aria-hidden="true">'+figureSVG(m.fn(m.thumb))+'</svg>';
 }
 
 let sequence=[],history=[],nextId=1;
@@ -555,7 +671,7 @@ function change(next,record=true){
  sequence=next;
  render();
  setText($("current-name"),sequence.length?"準備跳舞":"等你編舞");
- setText($("status"),sequence.length?"已編排 "+sequence.length+" 個舞步，按 PLAY 開始。":"將舞步拖入編排區，再按 PLAY。");
+ setText($("status"),sequence.length?readyStatus():"將舞步拖入編排區，再按 PLAY。");
 }
 function render(){
  list.replaceChildren();
@@ -756,6 +872,7 @@ function resetPlayback(){
  cancelAnimationFrame(raf);raf=0;
  cancelAnimationFrame(endingChangeRaf);endingChangeRaf=0;
  finishing=false;finishElapsed=0;
+ stopMusicPlayback(true);
  $("dancer").dataset.ending="";
  state="idle";elapsed=0;activeIndex=-1;
  highlight(-1);draw(REST);
@@ -764,18 +881,18 @@ function resetPlayback(){
  $("dancer").dataset.move="";$("dancer").dataset.index="-1";
  setText($("badge"),"準備好未？");
  setText($("current-name"),sequence.length?"準備跳舞":"等你編舞");
- setText($("status"),sequence.length?"已編排 "+sequence.length+" 個舞步，按 PLAY 開始。":"將舞步拖入編排區，再按 PLAY。");
+ setText($("status"),sequence.length?readyStatus():"將舞步拖入編排區，再按 PLAY。");
  updateControls();
 }
 function segmentPose(index,p){
  const current=byId[sequence[index].move];
  const raw=current.fn(p);
- const previous=index===0?REST:{...byId[sequence[index-1].move].fn(1)};
- previous.turn=0;
+ const previous=index===0?{...REST}:{...byId[sequence[index-1].move].fn(1)};
+ if(index===0)previous.turn=0;
  let result=p<.18?mix(previous,raw,smooth(p/.18)):raw;
- if(current.id==="spin")result.turn=raw.turn;
+ if(keepsTurn(current.id))result.turn=raw.turn;
  if(index===sequence.length-1&&p>.85&&$("loop").checked){
-   if(current.id==="spin"){
+   if(keepsTurn(current.id)){
      const angle=result.turn;
      result=mix(result,REST,smooth((p-.85)/.15));
      result.turn=angle;
@@ -784,10 +901,10 @@ function segmentPose(index,p){
  result.turn=((result.turn%360)+360)%360;
  return result;
 }
-let finishing=false,finishElapsed=0,finishFrom={...REST},endingChangeRaf=0;
+let finishing=false,finishElapsed=0,finishSongMs=0,finishFrom={...REST},endingChangeRaf=0;
 const ENDING_DURATION=450;
 function completeDance(){
- state="done";finishing=false;draw(endingPose());
+ state="done";finishing=false;pauseMusicPlayback();draw(endingPose());
  $("dancer").dataset.ending=selectedEnding;
  setText($("badge"),"表演完成");
  setText($("current-name"),"跳完喇！");
@@ -795,7 +912,7 @@ function completeDance(){
  updateControls();
 }
 function beginFinish(){
- finishing=true;finishElapsed=0;finishFrom=normalizedPose(currentPose);
+ finishing=true;finishElapsed=0;finishSongMs=musicTrack?musicSongMs():0;finishFrom=normalizedPose(currentPose);
  highlight(-1);
  $("progress-bar").style.width="100%";
  $("dancer").dataset.move="";$("dancer").dataset.index="-1";
@@ -804,16 +921,56 @@ function beginFinish(){
 }
 function frame(now){
  if(state!=="playing")return;
- const delta=Math.max(0,now-lastTime)*Number($("speed").value);
+ const speed=Number($("speed").value)||1;
+ const delta=Math.max(0,now-lastTime)*speed;
  lastTime=now;
  if(finishing){
-   finishElapsed+=delta;
+   if(musicTrack) finishElapsed=Math.max(0,musicSongMs()-finishSongMs);
+   else finishElapsed+=delta;
    if(finishElapsed>=ENDING_DURATION){
      $("confetti").setAttribute("opacity","0");
      completeDance();return;
    }
    draw(mix(finishFrom,endingPose(),smooth(finishElapsed/ENDING_DURATION)));
    raf=requestAnimationFrame(frame);return;
+ }
+ if(musicTrack){
+  const songMs=musicSongMs();
+  const cue=musicDanceCue(sequence.length,songMs);
+  if(cue.waiting){
+   elapsed=0;
+   draw(REST);
+   $("progress-bar").style.width="0%";
+   $("confetti").setAttribute("opacity","0");
+   setText($("current-name"),"等第一拍");
+   setText($("status"),"歌曲開始，等第一拍再跟節奏跳舞。");
+   setText($("badge"),"等拍子");
+   raf=requestAnimationFrame(frame);return;
+  }
+  elapsed=cue.elapsed;
+  if(cue.done){
+   if($("loop").checked){
+    restartMusicLoop();
+    activeIndex=-1;
+    raf=requestAnimationFrame(frame);return;
+   }
+   elapsed=cue.total;beginFinish();
+   raf=requestAnimationFrame(frame);return;
+  }
+  const index=cue.index,p=cue.p,total=cue.total;
+  const m=byId[sequence[index].move];
+  if(index!==activeIndex){
+   highlight(index);
+   setText($("current-name"),m.name);
+   setText($("status"),"跟住節奏跳舞：第 "+(index+1)+" / "+sequence.length+" 個舞步");
+   setText($("badge"),"跳舞中");
+   $("dancer").dataset.move=m.id;
+   $("dancer").dataset.index=String(index);
+  }
+  draw(segmentPose(index,p));
+  $("progress-bar").style.width=(elapsed/total*100)+"%";
+  $("confetti").setAttribute("opacity",String(.65+.3*Math.sin(elapsed/180)));
+  raf=requestAnimationFrame(frame);return;
  }
  elapsed+=delta;
  const total=sequence.length*DURATION;
@@ -846,18 +1003,28 @@ $("play").addEventListener("click",()=>{
   zone.classList.add("over");setTimeout(()=>{if(!drag)zone.classList.remove("over");},600);
   return;
  }
+ if(analyzingMusic){
+  setText($("status"),"正在分析歌曲節奏，請稍等再按 PLAY。");
+  return;
+ }
  if(state==="playing"){
   state="paused";cancelAnimationFrame(raf);
+  pauseMusicPlayback();
   setText($("badge"),"已暫停");
   updateControls();return;
  }
- if(state!=="paused"){resetPlayback();}
+ const resume=state==="paused";
+ if(!resume){resetPlayback();}
  state="playing";lastTime=performance.now();
+ startMusicPlayback(resume);
  updateControls();
  setText($("badge"),"跳舞中");
  raf=requestAnimationFrame(frame);
 });
 $("stop").addEventListener("click",resetPlayback);
+$("speed").addEventListener("change",()=>{
+ if(musicAudio) musicAudio.playbackRate=Number($("speed").value)||1;
+});
 
 function renderEndings(){
  [...$("ending-options").children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ending===selectedEnding)));
@@ -868,7 +1035,7 @@ for(const e of ENDINGS){
  b.title="舞蹈完結姿勢："+(e.title||e.name);
  b.setAttribute("aria-label","完結姿勢："+(e.title||e.name));
  const view=e.id==="lie"?"125 280 350 190":"100 65 400 400";
- const label=e.id==="shy"?"雙手放背後<br>歪頭笑":e.name;
+ const label=e.id==="shy"?"雙手放背後<br>歪頭笑":e.id==="point"?"單手指天<br>另一手放腰":e.name;
  b.innerHTML='<svg viewBox="'+view+'" aria-hidden="true">'+figureSVG(e.pose)+'</svg><span>'+label+'</span>';
  b.addEventListener("click",()=>{
    selectedEnding=e.id;renderEndings();
@@ -892,6 +1059,244 @@ for(const e of ENDINGS){
 renderEndings();
 
 
+/* ---------- Local MP3 upload and beat following ---------- */
+const BEATS_PER_MOVE=4;
+const DEFAULT_TRACK={file:"hinatabokko.mp3",name:"日向ぼっこ"};
+let musicTrack=null,musicAudio=$("music-player"),musicObjectUrl="",analyzingMusic=false,musicEndedAt=0,musicClockMs=0,musicClockWall=0,musicIsDefault=false,musicLoadId=0;
+musicAudio.preload="auto";
+function readyStatus(){
+ if(!sequence.length)return "將舞步拖入編排區，再按 PLAY。";
+ if(musicTrack)return "已編排 "+sequence.length+" 個舞步，按 PLAY 會跟「"+musicTrack.name+"」的節奏跳舞。";
+ return "已編排 "+sequence.length+" 個舞步，按 PLAY 開始。";
+}
+function setMusicHint(text,error=false){
+ const el=$("music-hint");setText(el,text);el.classList.toggle("error",error);
+}
+function isMp3File(file){
+ const name=(file&&file.name||"").toLowerCase();
+ const type=(file&&file.type||"").toLowerCase();
+ return name.endsWith(".mp3")||type==="audio/mpeg"||type==="audio/mp3";
+}
+function mixMono(buffer){
+ const out=new Float32Array(buffer.length);
+ const n=buffer.numberOfChannels;
+ for(let c=0;c<n;c++){
+  const data=buffer.getChannelData(c);
+  for(let i=0;i<data.length;i++)out[i]+=data[i]/n;
+ }
+ return out;
+}
+function detectRhythm(buffer){
+ const sr=buffer.sampleRate,mono=mixMono(buffer),hop=512,win=1024;
+ const onset=[];
+ let prev=0;
+ for(let i=0;i+win<mono.length;i+=hop){
+  let e=0;for(let j=0;j<win;j++){const s=mono[i+j];e+=s*s;}
+  e=Math.sqrt(e/win);
+  onset.push(Math.max(0,e-prev));
+  prev=e;
+ }
+ const env=onset.map((v,i)=>((onset[i-1]||0)+(onset[i+1]||0))*0.25+v*0.5);
+ const hopTime=hop/sr;
+ const minLag=Math.max(2,Math.round(60/180/hopTime));
+ const maxLag=Math.min(env.length-2,Math.round(60/70/hopTime));
+ let bestLag=Math.max(minLag,Math.round(60/120/hopTime)),bestScore=-1;
+ for(let lag=minLag;lag<=maxLag;lag++){
+  let score=0;
+  for(let i=0;i+lag<env.length;i++)score+=env[i]*env[i+lag];
+  const bpm=60/(lag*hopTime);
+  const pref=1-Math.min(.2,Math.abs(bpm-118)/300);
+  score*=pref;
+  if(score>bestScore){bestScore=score;bestLag=lag;}
+ }
+ let bpm=60/(bestLag*hopTime);
+ while(bpm<78)bpm*=2;
+ while(bpm>168)bpm/=2;
+ const lag=Math.max(1,Math.round(60/bpm/hopTime));
+ let bestOff=0,bestOffScore=-1;
+ for(let off=0;off<lag;off++){
+  let score=0;
+  for(let i=off;i<env.length;i+=lag)score+=env[i]*(i<lag*2?1.15:1);
+  if(score>bestOffScore){bestOffScore=score;bestOff=off;}
+ }
+ const period=60/bpm,beats=[];
+ let t=bestOff*hopTime;
+ if(t>period)t-=period*Math.floor(t/period);
+ for(;t<buffer.duration-0.04;t+=period){
+  const center=Math.round(t/hopTime);
+  let peak=center,peakV=-1;
+  for(let k=Math.max(0,center-2);k<=Math.min(env.length-1,center+2);k++){
+   if(env[k]>peakV){peakV=env[k];peak=k;}
+  }
+  const snapped=peak*hopTime;
+  beats.push(Math.abs(snapped-t)<=0.035?snapped:t);
+ }
+ if(!beats.length)beats.push(0);
+ return {bpm:Math.round(bpm*10)/10,beats,duration:buffer.duration};
+}
+function musicBeatTime(beatIndex){
+ const beats=musicTrack.beats,bpm=musicTrack.bpm||120;
+ if(beatIndex<=0)return beats[0]||0;
+ if(beatIndex<beats.length)return beats[beatIndex];
+ return beats[beats.length-1]+(beatIndex-(beats.length-1))*(60/bpm);
+}
+function musicDanceCue(count,songMs){
+ const start=musicBeatTime(0)*1000;
+ const end=musicBeatTime(count*BEATS_PER_MOVE)*1000;
+ const total=Math.max(1,end-start);
+ if(songMs<start)return {waiting:true,done:false,index:0,p:0,elapsed:0,total};
+ if(songMs>=end)return {waiting:false,done:true,index:count-1,p:1,elapsed:total,total};
+ let index=0;
+ for(let i=0;i<count;i++){
+  const t1=musicBeatTime((i+1)*BEATS_PER_MOVE)*1000;
+  if(songMs<t1||i===count-1){index=i;break;}
+ }
+ const t0=musicBeatTime(index*BEATS_PER_MOVE)*1000;
+ const t1=musicBeatTime((index+1)*BEATS_PER_MOVE)*1000;
+ return {waiting:false,done:false,index,p:clamp((songMs-t0)/Math.max(1,t1-t0)),elapsed:songMs-start,total};
+}
+function musicSongMs(){
+ if(!musicTrack||!musicAudio)return 0;
+ if(!musicAudio.paused&&!musicAudio.ended){
+  musicClockMs=musicAudio.currentTime*1000;
+  musicClockWall=performance.now();
+  return musicClockMs;
+ }
+ if(musicEndedAt&&(musicAudio.ended||musicAudio.currentTime>=musicTrack.duration-0.03)){
+  const rate=musicAudio.playbackRate||1;
+  return musicTrack.duration*1000+Math.max(0,performance.now()-musicEndedAt)*rate;
+ }
+ return musicClockMs||musicAudio.currentTime*1000;
+}
+function stopMusicPlayback(resetTime){
+ if(!musicAudio)return;
+ try{musicAudio.pause();}catch(e){}
+ if(resetTime){
+  try{musicAudio.currentTime=0;}catch(e){}
+  musicClockMs=0;musicEndedAt=0;
+ }
+}
+function pauseMusicPlayback(){
+ if(!musicTrack||!musicAudio)return;
+ musicClockMs=musicSongMs();
+ try{musicAudio.pause();}catch(e){}
+}
+function startMusicPlayback(resume){
+ if(!musicTrack||!musicAudio)return;
+ musicAudio.playbackRate=Number($("speed").value)||1;
+ if(!resume){
+  try{musicAudio.currentTime=0;}catch(e){}
+  musicClockMs=0;musicEndedAt=0;
+ }
+ const play=musicAudio.play();
+ if(play&&play.catch)play.catch(()=>{});
+}
+function restartMusicLoop(){
+ if(!musicAudio)return;
+ try{musicAudio.currentTime=0;}catch(e){}
+ musicClockMs=0;musicEndedAt=0;
+ const play=musicAudio.play();
+ if(play&&play.catch)play.catch(()=>{});
+}
+function showMusicUi(){
+ const uploaded=!!(musicTrack&&!musicIsDefault);
+ $("music-clear").hidden=!uploaded;
+ $("music-pick").querySelector("span").textContent=uploaded?"更換 MP3":"上載 MP3";
+ if(musicTrack){
+  setText($("music-name"),musicIsDefault?musicTrack.name+"（預設）":musicTrack.name);
+  setMusicHint((musicIsDefault?"已載入預設歌曲「"+musicTrack.name+"」。":"已上載「"+musicTrack.name+"」。")+"約 "+musicTrack.bpm+" BPM。");
+ }else{
+  setText($("music-name"),"未載入歌曲");
+ }
+}
+async function applyMusicBytes(bytes,name,isDefault,loadId){
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx)throw Object.assign(new Error("noaudio"),{cantonese:"呢個瀏覽器未能讀取 MP3。"});
+ const ctx=new AudioCtx();
+ let buffer;
+ try{buffer=await ctx.decodeAudioData(bytes.slice(0));}
+ finally{try{ctx.close();}catch(e){}}
+ if(loadId!==musicLoadId)return;
+ const rhythm=detectRhythm(buffer);
+ if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);
+ musicObjectUrl=URL.createObjectURL(new Blob([bytes],{type:"audio/mpeg"}));
+ musicAudio.src=musicObjectUrl;
+ musicAudio.playbackRate=Number($("speed").value)||1;
+ musicTrack={name,bytes:new Uint8Array(bytes),buffer,bpm:rhythm.bpm,beats:rhythm.beats,duration:buffer.duration};
+ musicIsDefault=!!isDefault;
+ showMusicUi();
+ if(sequence.length)setText($("status"),readyStatus());
+ updateDownloadNote();
+ window.__rhythm={name,bpm:rhythm.bpm,beats:rhythm.beats.slice(0,12),duration:buffer.duration,beatCount:rhythm.beats.length,isDefault:!!isDefault};
+}
+async function loadDefaultTrack(){
+ const loadId=++musicLoadId;
+ if(state==="playing"||state==="paused"||state==="done")resetPlayback();
+ analyzingMusic=true;
+ $("music-pick").disabled=true;
+ setText($("music-name"),"正在載入預設歌曲…");
+ setMusicHint("正在載入預設歌曲「"+DEFAULT_TRACK.name+"」…");
+ try{
+  const res=await fetch(DEFAULT_TRACK.file);
+  if(!res.ok)throw new Error("default-missing");
+  const bytes=await res.arrayBuffer();
+  if(loadId!==musicLoadId)return;
+  await applyMusicBytes(bytes,DEFAULT_TRACK.name,true,loadId);
+ }catch(err){
+  if(loadId!==musicLoadId)return;
+  stopMusicPlayback(true);
+  if(musicObjectUrl){URL.revokeObjectURL(musicObjectUrl);musicObjectUrl="";}
+  musicTrack=null;musicIsDefault=false;window.__rhythm=null;
+  musicAudio.removeAttribute("src");
+  showMusicUi();
+  setMusicHint("未能載入預設歌曲。",true);
+  updateDownloadNote();
+ }finally{
+  if(loadId===musicLoadId){
+   analyzingMusic=false;
+   $("music-pick").disabled=false;
+  }
+ }
+}
+function clearMusicTrack(){
+ $("music-file").value="";
+ loadDefaultTrack();
+}
+async function loadMusicFile(file){
+ if(!file)return;
+ if(!isMp3File(file)){
+  setMusicHint("請選擇 MP3 檔案。",true);
+  $("music-file").value="";
+  return;
+ }
+ const loadId=++musicLoadId;
+ if(state==="playing"||state==="paused"||state==="done")resetPlayback();
+ analyzingMusic=true;
+ $("music-pick").disabled=true;
+ setText($("music-name"),file.name);
+ setMusicHint("正在分析歌曲節奏…");
+ try{
+  const bytes=await file.arrayBuffer();
+  await applyMusicBytes(bytes,file.name,false,loadId);
+ }catch(err){
+  if(loadId===musicLoadId){
+   setMusicHint((err&&err.cantonese)||"未能讀取呢個 MP3，請試另一個檔案。",true);
+   await loadDefaultTrack();
+   setMusicHint((err&&err.cantonese)||"未能讀取呢個 MP3，已返回預設歌曲。",true);
+  }
+ }finally{
+  if(loadId===musicLoadId){
+   analyzingMusic=false;
+   $("music-pick").disabled=false;
+  }
+  $("music-file").value="";
+ }
+}
+$("music-pick").addEventListener("click",()=>$("music-file").click());
+$("music-file").addEventListener("change",()=>loadMusicFile($("music-file").files&&$("music-file").files[0]));
+$("music-clear").addEventListener("click",clearMusicTrack);
+musicAudio.addEventListener("ended",()=>{musicEndedAt=performance.now();musicClockMs=musicTrack?musicTrack.duration*1000:musicClockMs;musicClockWall=performance.now();});
+
 /* ---------- MP4 export (H.264 via WebCodecs, muxed offline in this page) ---------- */
 let exporting=false;
 const EXPORT_FPS=30, EXPORT_HOLD=1500, EXPORT_W=600, EXPORT_H=520;
@@ -901,6 +1306,7 @@ function setDownloadNote(text,error=false){
 function updateDownloadNote(){
  if(exporting)return;
  if(!sequence.length)setDownloadNote("先加入舞步，就可以下載完整動畫 MP4。");
+ else if(musicTrack)setDownloadNote("下載成段舞蹈：小人跟歌曲節奏，並把目前歌曲一齊放入 MP4。");
  else setDownloadNote("下載成段舞蹈：按編排次序、用揀好嘅速度，最後停喺完結姿勢。");
 }
 const _renderForDownload=render;
@@ -915,9 +1321,9 @@ function exportPoseAt(seq,ending,anim,st){
   const current=byId[seq[index].move];
   const raw=current.fn(p);
   const previous=index===0?{...REST}:{...byId[seq[index-1].move].fn(1)};
-  previous.turn=0;
+  if(index===0)previous.turn=0;
   let result=p<.18?mix(previous,raw,smooth(p/.18)):raw;
-  if(current.id==="spin")result.turn=raw.turn;
+  if(keepsTurn(current.id))result.turn=raw.turn;
   result.turn=((result.turn%360)+360)%360;
   st.last=result;
   st.confetti=.65+.3*Math.sin(anim/180);
@@ -925,6 +1331,29 @@ function exportPoseAt(seq,ending,anim,st){
  }
  if(!st.from)st.from=normalizedPose(st.last||REST);
  const fe=anim-total;
+ if(fe<ENDING_DURATION)return mix(st.from,ending,smooth(fe/ENDING_DURATION));
+ st.confetti=0;
+ return ending;
+}
+function exportPoseAtMusic(seq,ending,songMs,st){
+ const cue=musicDanceCue(seq.length,songMs);
+ if(cue.waiting){
+  st.last={...REST};st.confetti=0;return st.last;
+ }
+ if(!cue.done){
+  const current=byId[seq[cue.index].move];
+  const raw=current.fn(cue.p);
+  const previous=cue.index===0?{...REST}:{...byId[seq[cue.index-1].move].fn(1)};
+  if(cue.index===0)previous.turn=0;
+  let result=cue.p<.18?mix(previous,raw,smooth(cue.p/.18)):raw;
+  if(keepsTurn(current.id))result.turn=raw.turn;
+  result.turn=((result.turn%360)+360)%360;
+  st.last=result;
+  st.confetti=.65+.3*Math.sin(cue.elapsed/180);
+  return result;
+ }
+ if(!st.from)st.from=normalizedPose(st.last||REST);
+ const fe=songMs-musicBeatTime(seq.length*BEATS_PER_MOVE)*1000;
  if(fe<ENDING_DURATION)return mix(st.from,ending,smooth(fe/ENDING_DURATION));
  st.confetti=0;
  return ending;
@@ -980,11 +1409,39 @@ function buildAVCC(sps,pps){
 function looksAnnexB(data){
  return data.length>4&&data[0]===0&&data[1]===0&&(data[2]===1||(data[2]===0&&data[3]===1));
 }
-function muxMP4(samples,avcC,width,height,timescale){
+function concatBytes(parts){
+ let len=0;for(const p of parts)len+=p.length;
+ const out=new Uint8Array(len);let o=0;for(const p of parts){out.set(p,o);o+=p.length;}
+ return out;
+}
+function mp4Desc(tag,body){
+ return concatBytes([mp4Bytes(tag,body.length),body]);
+}
+function buildEsds(oti,asc,bitrate){
+ const dsi=asc&&asc.length?mp4Desc(0x05,asc):new Uint8Array(0);
+ const dcd=mp4Desc(0x04,concatBytes([mp4Bytes(oti,0x15,0,0,0),mp4U32(bitrate),mp4U32(bitrate),dsi]));
+ const es=mp4Desc(0x03,concatBytes([mp4U16(1),mp4Bytes(0),dcd,mp4Desc(0x06,mp4Bytes(2))]));
+ return mp4Box("esds",[mp4U32(0),es]);
+}
+function sttsBox(samples){
+ const runs=[];
+ for(const s of samples){const last=runs[runs.length-1];if(last&&last.d===s.dur)last.n++;else runs.push({n:1,d:s.dur});}
+ const parts=[mp4U32(0),mp4U32(runs.length)];
+ for(const r of runs)parts.push(mp4U32(r.n),mp4U32(r.d));
+ return mp4Box("stts",parts);
+}
+function muxMP4(samples,avcC,width,height,timescale,audio){
  let duration=0;for(const s of samples)duration+=s.dur;
- const mvhd=mp4Box("mvhd",[mp4Bytes(0,0,0,0),mp4U32(0),mp4U32(0),mp4U32(timescale),mp4U32(duration),mp4U32(0x00010000),mp4U16(0x0100),mp4U16(0),mp4U32(0),mp4U32(0),
+ let audioMovieDur=0;
+ if(audio){
+  let ad=0;for(const s of audio.samples)ad+=s.dur;
+  audioMovieDur=Math.round(ad*timescale/audio.sampleRate);
+ }
+ const movieDur=Math.max(duration,audioMovieDur);
+ const nextTrack=audio?3:2;
+ const mvhd=mp4Box("mvhd",[mp4Bytes(0,0,0,0),mp4U32(0),mp4U32(0),mp4U32(timescale),mp4U32(movieDur),mp4U32(0x00010000),mp4U16(0x0100),mp4U16(0),mp4U32(0),mp4U32(0),
   mp4U32(0x00010000),mp4U32(0),mp4U32(0),mp4U32(0),mp4U32(0x00010000),mp4U32(0),mp4U32(0),mp4U32(0),mp4U32(0x40000000),
-  new Uint8Array(24),mp4U32(2)]);
+  new Uint8Array(24),mp4U32(nextTrack)]);
  const tkhd=mp4Box("tkhd",[mp4Bytes(0,0,0,7),mp4U32(0),mp4U32(0),mp4U32(1),mp4U32(0),mp4U32(duration),mp4U32(0),mp4U32(0),mp4U16(0),mp4U16(0),mp4U16(0),mp4U16(0),
   mp4U32(0x00010000),mp4U32(0),mp4U32(0),mp4U32(0),mp4U32(0x00010000),mp4U32(0),mp4U32(0),mp4U32(0),mp4U32(0x40000000),
   mp4U32(width*65536),mp4U32(height*65536)]);
@@ -996,34 +1453,171 @@ function muxMP4(samples,avcC,width,height,timescale){
   mp4U16(width),mp4U16(height),mp4U32(0x00480000),mp4U32(0x00480000),mp4U32(0),mp4U16(1),new Uint8Array(32),mp4U16(0x0018),mp4U16(0xffff),
   mp4Box("avcC",[avcC])]);
  const stsd=mp4Box("stsd",[mp4U32(0),mp4U32(1),avc1]);
- const runs=[];
- for(const s of samples){const last=runs[runs.length-1];if(last&&last.d===s.dur)last.n++;else runs.push({n:1,d:s.dur});}
- const sttsParts=[mp4U32(0),mp4U32(runs.length)];
- for(const r of runs)sttsParts.push(mp4U32(r.n),mp4U32(r.d));
- const stts=mp4Box("stts",sttsParts);
+ const stts=sttsBox(samples);
  const keys=[];samples.forEach((s,i)=>{if(s.key)keys.push(i+1);});
  const stss=mp4Box("stss",[mp4U32(0),mp4U32(keys.length),...keys.map(mp4U32)]);
  const stsc=mp4Box("stsc",[mp4U32(0),mp4U32(1),mp4U32(1),mp4U32(samples.length),mp4U32(1)]);
  const stsz=mp4Box("stsz",[mp4U32(0),mp4U32(0),mp4U32(samples.length),...samples.map(s=>mp4U32(s.data.length))]);
  const stco=mp4Box("stco",[mp4U32(0),mp4U32(1),mp4U32(0)]);
- const build=off=>{
-  stco.set(mp4U32(off),stco.length-4);
+ let atkhd=null,amdhd=null,ahdlr=null,asmhd=null,astsd=null,astts=null,astsc=null,astsz=null,astco=null;
+ if(audio){
+  atkhd=mp4Box("tkhd",[mp4Bytes(0,0,0,7),mp4U32(0),mp4U32(0),mp4U32(2),mp4U32(0),mp4U32(audioMovieDur),mp4U32(0),mp4U32(0),mp4U16(0),mp4U16(0),mp4U16(0x0100),mp4U16(0),
+   mp4U32(0x00010000),mp4U32(0),mp4U32(0),mp4U32(0),mp4U32(0x00010000),mp4U32(0),mp4U32(0),mp4U32(0),mp4U32(0x40000000),
+   mp4U32(0),mp4U32(0)]);
+  amdhd=mp4Box("mdhd",[mp4Bytes(0,0,0,0),mp4U32(0),mp4U32(0),mp4U32(audio.sampleRate),mp4U32(audio.samples.reduce((n,s)=>n+s.dur,0)),mp4U16(0x55c4),mp4U16(0)]);
+  ahdlr=mp4Box("hdlr",[mp4U32(0),mp4U32(0),mp4Str("soun"),mp4U32(0),mp4U32(0),mp4U32(0),mp4Str("SoundHandler"),mp4Bytes(0)]);
+  asmhd=mp4Box("smhd",[mp4U32(0),mp4U16(0),mp4U16(0)]);
+  const mp4a=mp4Box("mp4a",[new Uint8Array(6),mp4U16(1),new Uint8Array(8),mp4U16(audio.channels),mp4U16(16),mp4U16(0),mp4U16(0),mp4U32(audio.sampleRate*65536),
+   buildEsds(audio.oti,audio.asc,audio.bitrate||128000)]);
+  astsd=mp4Box("stsd",[mp4U32(0),mp4U32(1),mp4a]);
+  astts=sttsBox(audio.samples);
+  astsc=mp4Box("stsc",[mp4U32(0),mp4U32(1),mp4U32(1),mp4U32(audio.samples.length),mp4U32(1)]);
+  astsz=mp4Box("stsz",[mp4U32(0),mp4U32(0),mp4U32(audio.samples.length),...audio.samples.map(s=>mp4U32(s.data.length))]);
+  astco=mp4Box("stco",[mp4U32(0),mp4U32(1),mp4U32(0)]);
+ }
+ const build=(vOff,aOff)=>{
+  stco.set(mp4U32(vOff),stco.length-4);
   const stbl=mp4Box("stbl",[stsd,stts,stss,stsc,stsz,stco]);
   const minf=mp4Box("minf",[vmhd,dinf,stbl]);
   const mdia=mp4Box("mdia",[mdhd,hdlr,minf]);
   const trak=mp4Box("trak",[tkhd,mdia]);
-  return mp4Box("moov",[mvhd,trak]);
+  if(!audio)return mp4Box("moov",[mvhd,trak]);
+  astco.set(mp4U32(aOff),astco.length-4);
+  const astbl=mp4Box("stbl",[astsd,astts,astsc,astsz,astco]);
+  const aminf=mp4Box("minf",[asmhd,dinf,astbl]);
+  const amdia=mp4Box("mdia",[amdhd,ahdlr,aminf]);
+  const atrak=mp4Box("trak",[atkhd,amdia]);
+  return mp4Box("moov",[mvhd,trak,atrak]);
  };
  const ftyp=mp4Box("ftyp",[mp4Str("isom"),mp4U32(0x200),mp4Str("isom"),mp4Str("iso2"),mp4Str("avc1"),mp4Str("mp41")]);
- let moov=build(0);
- moov=build(ftyp.length+moov.length+8);
- let mdatLen=8;for(const s of samples)mdatLen+=s.data.length;
+ let moov=build(0,0);
+ const vOff=ftyp.length+moov.length+8;
+ let vBytes=0;for(const s of samples)vBytes+=s.data.length;
+ let aBytes=0;if(audio)for(const s of audio.samples)aBytes+=s.data.length;
+ moov=build(vOff,vOff+vBytes);
+ const mdatLen=8+vBytes+aBytes;
  const out=new Uint8Array(ftyp.length+moov.length+mdatLen);
  out.set(ftyp,0);out.set(moov,ftyp.length);
  const mo=ftyp.length+moov.length;
  out.set(mp4U32(mdatLen),mo);out.set(mp4Str("mdat"),mo+4);
  let o=mo+8;for(const s of samples){out.set(s.data,o);o+=s.data.length;}
+ if(audio)for(const s of audio.samples){out.set(s.data,o);o+=s.data.length;}
  return out;
+}
+function skipId3(bytes){
+ if(bytes.length>10&&bytes[0]===0x49&&bytes[1]===0x44&&bytes[2]===0x33){
+  const size=((bytes[6]&0x7f)<<21)|((bytes[7]&0x7f)<<14)|((bytes[8]&0x7f)<<7)|(bytes[9]&0x7f);
+  return 10+size;
+ }
+ return 0;
+}
+function parseMp3Frames(bytes){
+ const rates1=[44100,48000,32000],rates2=[22050,24000,16000],rates25=[11025,12000,8000];
+ const br1=[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320];
+ const br2=[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160];
+ let i=skipId3(bytes);
+ const frames=[];
+ let sampleRate=0,channels=2,samplesPerFrame=1152;
+ while(i+4<=bytes.length){
+  if(bytes[i]!==0xff||(bytes[i+1]&0xe0)!==0xe0){i++;continue;}
+  const ver=(bytes[i+1]>>3)&3,layer=(bytes[i+1]>>1)&3,brIdx=(bytes[i+2]>>4)&15,srIdx=(bytes[i+2]>>2)&3,pad=(bytes[i+2]>>1)&1,mode=(bytes[i+3]>>6)&3;
+  if(layer!==1||brIdx===0||brIdx===15||srIdx===3||ver===1){i++;continue;}
+  const mpeg1=ver===3;
+  const bitrate=(mpeg1?br1:br2)[brIdx]*1000;
+  const sr=(ver===3?rates1:ver===2?rates2:rates25)[srIdx];
+  const spf=mpeg1?1152:576;
+  const flen=Math.floor((mpeg1?144:72)*bitrate/sr)+pad;
+  if(flen<4||i+flen>bytes.length)break;
+  frames.push({data:bytes.subarray(i,i+flen),dur:spf});
+  sampleRate=sr;channels=mode===3?1:2;samplesPerFrame=spf;
+  i+=flen;
+ }
+ if(!frames.length)return null;
+ return {samples:frames,sampleRate,channels,oti:0x6b,asc:null,bitrate:128000,samplesPerFrame};
+}
+function trimMp3Track(track,maxSamples){
+ if(!track)return null;
+ const samples=[];
+ let total=0;
+ for(const s of track.samples){
+  if(total>=maxSamples)break;
+  samples.push(s);total+=s.dur;
+ }
+ return samples.length?{...track,samples}:null;
+}
+function aacSampleRateIndex(sr){
+ const table=[96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000,7350];
+ const i=table.indexOf(sr);return i<0?4:i;
+}
+function aacAsc(sampleRate,channels){
+ const idx=aacSampleRateIndex(sampleRate);
+ return mp4Bytes((2<<3)|(idx>>1),((idx&1)<<7)|(channels<<3));
+}
+async function encodeAacTrack(buffer,songSeconds,speed){
+ if(typeof AudioEncoder==="undefined"||typeof AudioData==="undefined")return null;
+ const sampleRate=buffer.sampleRate>=44100?48000:44100;
+ const channels=Math.min(2,Math.max(1,buffer.numberOfChannels));
+ const tries=[
+  {codec:"mp4a.40.2",sampleRate,numberOfChannels:channels,bitrate:128000},
+  {codec:"mp4a.40.2",sampleRate:44100,numberOfChannels:2,bitrate:128000},
+  {codec:"mp4a.40.2",sampleRate:48000,numberOfChannels:2,bitrate:128000}
+ ];
+ let config=null;
+ for(const cfg of tries){
+  try{const s=await AudioEncoder.isConfigSupported(cfg);if(s&&s.supported){config=s.config||cfg;break;}}catch(e){}
+ }
+ if(!config)return null;
+ const outRate=config.sampleRate,outCh=config.numberOfChannels;
+ const wall=Math.max(0.05,songSeconds/speed);
+ const frames=Math.ceil(wall*outRate);
+ const offline=new OfflineAudioContext(outCh,frames,outRate);
+ const src=offline.createBufferSource();
+ src.buffer=buffer;src.playbackRate.value=speed;
+ src.connect(offline.destination);
+ src.start(0,0,Math.min(buffer.duration,songSeconds));
+ const rendered=await offline.startRendering();
+ const samples=[];let asc=aacAsc(outRate,outCh),encError=null;
+ const encoder=new AudioEncoder({
+  output:(chunk,meta)=>{
+   if(meta&&meta.decoderConfig&&meta.decoderConfig.description){
+    const d=meta.decoderConfig.description;
+    asc=d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):new Uint8Array(d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength));
+   }
+   const data=new Uint8Array(chunk.byteLength);chunk.copyTo(data);
+   samples.push({data,dur:1024});
+  },
+  error:e=>{encError=e;}
+ });
+ encoder.configure(config);
+ const chunk=1024;
+ for(let i=0;i<rendered.length;i+=chunk){
+  if(encError)throw encError;
+  const n=Math.min(chunk,rendered.length-i);
+  const planar=new Float32Array(n*outCh);
+  for(let c=0;c<outCh;c++)planar.set(rendered.getChannelData(c).subarray(i,i+n),c*n);
+  const audio=new AudioData({format:"f32-planar",sampleRate:outRate,numberOfFrames:n,numberOfChannels:outCh,timestamp:Math.round(i*1e6/outRate),data:planar});
+  encoder.encode(audio);audio.close();
+ }
+ await encoder.flush();
+ encoder.close();
+ if(encError)throw encError;
+ if(!samples.length)return null;
+ return {samples,sampleRate:outRate,channels:outCh,oti:0x40,asc,bitrate:128000};
+}
+async function buildExportAudio(songSeconds,speed){
+ if(!musicTrack)return null;
+ try{
+  const aac=await encodeAacTrack(musicTrack.buffer,songSeconds,speed);
+  if(aac)return aac;
+ }catch(e){}
+ const parsed=parseMp3Frames(musicTrack.bytes);
+ if(!parsed)return null;
+ const trimmed=trimMp3Track(parsed,Math.ceil(songSeconds*parsed.sampleRate)+parsed.samplesPerFrame);
+ if(!trimmed)return null;
+ if(Math.abs(speed-1)>=0.001){
+  trimmed.samples=trimmed.samples.map(s=>({data:s.data,dur:Math.max(1,Math.round(s.dur/speed))}));
+ }
+ return trimmed;
 }
 
 async function pickEncoderConfig(width,height){
@@ -1089,7 +1683,9 @@ async function exportMP4(){
   svg.removeAttribute("id");
   const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
   const ctx=canvas.getContext("2d",{alpha:false});
-  const danceWall=seq.length*DURATION/speed;
+  const music=musicTrack;
+  const danceSong=music?musicBeatTime(seq.length*BEATS_PER_MOVE)*1000:seq.length*DURATION;
+  const danceWall=danceSong/speed;
   const finishWall=ENDING_DURATION/speed;
   const totalWall=danceWall+finishWall+EXPORT_HOLD;
   const frames=Math.ceil(totalWall/1000*EXPORT_FPS);
@@ -1098,7 +1694,7 @@ async function exportMP4(){
   for(let i=0;i<frames;i++){
    if(encError)throw encError;
    const wall=i*1000/EXPORT_FPS;
-   const p=exportPoseAt(seq,ending,wall*speed,st);
+   const p=music?exportPoseAtMusic(seq,ending,wall*speed,st):exportPoseAt(seq,ending,wall*speed,st);
    applyPoseToSVG(svg,p,st.confetti);
    const img=await svgToImage(svg);
    ctx.fillStyle="#e8e1fa";ctx.fillRect(0,0,W,H);
@@ -1116,7 +1712,12 @@ async function exportMP4(){
   for(let i=0;i<samples.length;i++){
    if(!samples[i].dur)samples[i].dur=(i+1<samples.length?samples[i+1].ts-samples[i].ts:step);
   }
-  const bytes=muxMP4(samples,avcC,W,H,1000000);
+  let audio=null;
+  if(music){
+   setDownloadNote("正在把歌曲加入 MP4…");
+   audio=await buildExportAudio(totalWall/1000*speed,speed);
+  }
+  const bytes=muxMP4(samples,avcC,W,H,1000000,audio);
   const blob=new Blob([bytes],{type:"video/mp4"});
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");
@@ -1125,8 +1726,10 @@ async function exportMP4(){
   setTimeout(()=>URL.revokeObjectURL(url),60000);
   const secs=(frames/EXPORT_FPS).toFixed(1);
   exporting=false;
-  setDownloadNote("已下載 MP4（約 "+secs+" 秒，"+W+"×"+H+"）。");
-  window.__lastExport={size:bytes.length,frames:samples.length,seconds:frames/EXPORT_FPS,ending:endingId,speed,moves:seq.map(s=>s.move)};
+  if(music&&audio)setDownloadNote("已下載 MP4（約 "+secs+" 秒，"+W+"×"+H+"，已包含歌曲聲音）。");
+  else if(music)setDownloadNote("已下載 MP4（約 "+secs+" 秒，"+W+"×"+H+"），但呢個瀏覽器未能把歌曲加入影片。",true);
+  else setDownloadNote("已下載 MP4（約 "+secs+" 秒，"+W+"×"+H+"）。");
+  window.__lastExport={size:bytes.length,frames:samples.length,seconds:frames/EXPORT_FPS,ending:endingId,speed,moves:seq.map(s=>s.move),audio:!!audio,bpm:music?music.bpm:null,track:music?music.name:null,isDefault:!!(music&&musicIsDefault)};
  }catch(err){
   exporting=false;
   setDownloadNote((err&&err.cantonese)||"呢個瀏覽器未能完成 MP4 製作。請改用較新版本的 Chrome、Edge 或 Safari 再試。",true);
@@ -1140,6 +1743,7 @@ $("download").addEventListener("click",exportMP4);
 updateDownloadNote();
 
 draw(REST);render();
+loadDefaultTrack();
 })();
 </script>
 </body>
